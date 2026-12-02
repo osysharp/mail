@@ -6,7 +6,7 @@ app MailMicrosoft365KitTests {
   use Osysharp.Identity@0;
   use Osysharp.Mail@0;
   use Osysharp.Mail.Receiving@0;
-  use Osysharp.Mail.Microsoft365@0 { egress "login.microsoftonline.com"; egress "graph.microsoft.com"; }
+  use Osysharp.Mail.Microsoft365@1 { egress "login.microsoftonline.com"; egress "graph.microsoft.com"; }
   use Osysharp.Workflow;
   use Osysharp.Storage;
   use Osysharp.Http;

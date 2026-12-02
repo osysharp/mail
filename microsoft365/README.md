@@ -7,7 +7,7 @@ with **your own app registration**. Pair it with [`Osysharp.Mail.Receiving`](htt
 // app.osy
 use Osysharp.Mail@0;
 use Osysharp.Mail.Receiving@0;
-use Osysharp.Mail.Microsoft365@0 { egress "login.microsoftonline.com"; egress "graph.microsoft.com"; }
+use Osysharp.Mail.Microsoft365@1 { egress "login.microsoftonline.com"; egress "graph.microsoft.com"; }
 ```
 
 ```osy

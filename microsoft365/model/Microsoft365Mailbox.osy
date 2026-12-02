@@ -183,65 +183,66 @@ public class Microsoft365Mailbox : IMailbox {
     }
     return JsonSerializer.Deserialize<GraphDeltaPage>(r.Body);
   }
+
+  public class GraphToken {
+    [ExternalName("access_token")] public string AccessToken = "";
+  }
+
+  public class GraphDeltaPage {
+    public List<GraphChange> Value = [];
+    [ExternalName("@odata.nextLink")] public string NextLink = "";
+    [ExternalName("@odata.deltaLink")] public string DeltaLink = "";
+  }
+
+  public class GraphChange {
+    public string Id = "";
+    /// Present when the change is a REMOVAL (`"@removed": { "reason": "deleted" }`).
+    [ExternalName("@removed")] public GraphRemoved? Removed = null;
+  }
+
+  public class GraphRemoved {
+    public string Reason = "";
+  }
+
+  public class GraphSubscriptionRequest {
+    [ExternalName("changeType")] public string ChangeType = "";
+    [ExternalName("notificationUrl")] public string NotificationUrl = "";
+    [ExternalName("lifecycleNotificationUrl")] public string LifecycleNotificationUrl = "";
+    [ExternalName("resource")] public string Resource = "";
+    [ExternalName("expirationDateTime")] public string ExpirationDateTime = "";
+    [ExternalName("clientState")] public string ClientState = "";
+  }
+
+  public class GraphSubscriptionExpiry {
+    [ExternalName("expirationDateTime")] public string ExpirationDateTime = "";
+  }
+
+  public class GraphSubscription {
+    public string Id = "";
+    public string ExpirationDateTime = "";
+  }
+
+  public class GraphNotifications {
+    public List<GraphNotification> Value = [];
+  }
+
+  public class GraphNotification {
+    public string SubscriptionId = "";
+    public string? ClientState = null;
+    public string ChangeType = "";
+    public string Resource = "";
+    public string? LifecycleEvent = null;
+  }
+
+  public class GraphErrorBody {
+    public GraphError Error = new GraphError();
+  }
+
+  public class GraphError {
+    public string Code = "";
+    public string Message = "";
+  }
 }
 
 // ── the wire ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
-public class GraphToken {
-  [ExternalName("access_token")] public string AccessToken = "";
-}
-
-public class GraphDeltaPage {
-  public List<GraphChange> Value = [];
-  [ExternalName("@odata.nextLink")] public string NextLink = "";
-  [ExternalName("@odata.deltaLink")] public string DeltaLink = "";
-}
-
-public class GraphChange {
-  public string Id = "";
-  /// Present when the change is a REMOVAL (`"@removed": { "reason": "deleted" }`).
-  [ExternalName("@removed")] public GraphRemoved? Removed = null;
-}
-
-public class GraphRemoved {
-  public string Reason = "";
-}
-
-public class GraphSubscriptionRequest {
-  [ExternalName("changeType")] public string ChangeType = "";
-  [ExternalName("notificationUrl")] public string NotificationUrl = "";
-  [ExternalName("lifecycleNotificationUrl")] public string LifecycleNotificationUrl = "";
-  [ExternalName("resource")] public string Resource = "";
-  [ExternalName("expirationDateTime")] public string ExpirationDateTime = "";
-  [ExternalName("clientState")] public string ClientState = "";
-}
-
-public class GraphSubscriptionExpiry {
-  [ExternalName("expirationDateTime")] public string ExpirationDateTime = "";
-}
-
-public class GraphSubscription {
-  public string Id = "";
-  public string ExpirationDateTime = "";
-}
-
-public class GraphNotifications {
-  public List<GraphNotification> Value = [];
-}
-
-public class GraphNotification {
-  public string SubscriptionId = "";
-  public string? ClientState = null;
-  public string ChangeType = "";
-  public string Resource = "";
-  public string? LifecycleEvent = null;
-}
-
-public class GraphErrorBody {
-  public GraphError Error = new GraphError();
-}
-
-public class GraphError {
-  public string Code = "";
-  public string Message = "";
-}

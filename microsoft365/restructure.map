@@ -1,0 +1,13 @@
+# restructure.map — written by `osy restructure --apply`: old key -> new key, one line per moved declaration.
+# Read by the deploy and by repository checks that key by name. Keep it until the deployed move has passed them.
+Osysharp.Mail.Microsoft365.GraphChange -> Osysharp.Mail.Microsoft365.Microsoft365Mailbox.GraphChange
+Osysharp.Mail.Microsoft365.GraphDeltaPage -> Osysharp.Mail.Microsoft365.Microsoft365Mailbox.GraphDeltaPage
+Osysharp.Mail.Microsoft365.GraphError -> Osysharp.Mail.Microsoft365.Microsoft365Mailbox.GraphError
+Osysharp.Mail.Microsoft365.GraphErrorBody -> Osysharp.Mail.Microsoft365.Microsoft365Mailbox.GraphErrorBody
+Osysharp.Mail.Microsoft365.GraphNotification -> Osysharp.Mail.Microsoft365.Microsoft365Mailbox.GraphNotification
+Osysharp.Mail.Microsoft365.GraphNotifications -> Osysharp.Mail.Microsoft365.Microsoft365Mailbox.GraphNotifications
+Osysharp.Mail.Microsoft365.GraphRemoved -> Osysharp.Mail.Microsoft365.Microsoft365Mailbox.GraphRemoved
+Osysharp.Mail.Microsoft365.GraphSubscription -> Osysharp.Mail.Microsoft365.Microsoft365Mailbox.GraphSubscription
+Osysharp.Mail.Microsoft365.GraphSubscriptionExpiry -> Osysharp.Mail.Microsoft365.Microsoft365Mailbox.GraphSubscriptionExpiry
+Osysharp.Mail.Microsoft365.GraphSubscriptionRequest -> Osysharp.Mail.Microsoft365.Microsoft365Mailbox.GraphSubscriptionRequest
+Osysharp.Mail.Microsoft365.GraphToken -> Osysharp.Mail.Microsoft365.Microsoft365Mailbox.GraphToken

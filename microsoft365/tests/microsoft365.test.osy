@@ -163,8 +163,8 @@ void WatchPushBox() {
 }
 
 /// The subscription request that reached Graph — its clientState is the secret every notification must echo.
-GraphSubscriptionRequest Subscribed() {
-  return JsonSerializer.Deserialize<GraphSubscriptionRequest>(
+Microsoft365Mailbox.GraphSubscriptionRequest Subscribed() {
+  return JsonSerializer.Deserialize<Microsoft365Mailbox.GraphSubscriptionRequest>(
     WireLog.First(w => w.Verb == "POST" && w.Url == "https://graph.microsoft.com/v1.0/subscriptions").Body);
 }
 
