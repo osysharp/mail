@@ -51,7 +51,7 @@ public class ImapMailbox : IMailbox {
   }
 
   public MailboxPage Fetch(string cursor, int max) {
-    var answer = JsonSerializer.Deserialize<ImapPage>(Imap.Fetch(ImapHost, ImapPort, Login(), Password, false, Folder, cursor, max));
+    var answer = JsonSerializer.Deserialize<Page>(Imap.Fetch(ImapHost, ImapPort, Login(), Password, false, Folder, cursor, max));
     var page = new MailboxPage { Cursor = answer.Cursor, Notice = answer.Notice };
     foreach (var m in answer.Messages) {
       page.Items.Add(new MailboxItem { ProviderId = m.Uid, Raw = Convert.FromBase64String(m.Raw) });
@@ -70,17 +70,18 @@ public class ImapMailbox : IMailbox {
   public TimeSpan PollEvery() { return PollInterval; }
 
   string Login() { return Username != "" ? Username : Address; }
+
+  /// What `Imap.Fetch` answers.
+  public class Page {
+    public string Cursor = "";
+    public string Notice = "";
+    public List<RawMessage> Messages = [];
+  }
+
+  public class RawMessage {
+    public string Uid = "";
+    /// The whole message, base64.
+    public string Raw = "";
+  }
 }
 
-/// What `Imap.Fetch` answers.
-public class ImapPage {
-  public string Cursor = "";
-  public string Notice = "";
-  public List<ImapRawMessage> Messages = [];
-}
-
-public class ImapRawMessage {
-  public string Uid = "";
-  /// The whole message, base64.
-  public string Raw = "";
-}

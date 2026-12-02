@@ -8,7 +8,7 @@ else. Pair it with [`Osysharp.Mail.Receiving`](https://osyrin.com/templates/kits
 // app.osy — you name your own servers, so the package reaches only what you grant
 use Osysharp.Mail@0;
 use Osysharp.Mail.Receiving@0;
-use Osysharp.Mail.Imap@0;
+use Osysharp.Mail.Imap@1;
 use Osysharp.Http;
 ```
 
