@@ -114,8 +114,8 @@ void a_reply_goes_through_the_send_api_as_the_message_the_outbox_built() {
     Assert.Equal("gmail", sent.SentWith);
     Assert.Equal("sent-1", sent.ProviderId);
     var wire = WireLog.Single(w => w.Url == "https://gmail.googleapis.com/gmail/v1/users/me/messages/send");
-    var raw = JsonSerializer.Deserialize<GmailRaw>(wire.Body).Raw;
-    var mail = ParseMail(FromBase64Url(raw));
+    var raw = JsonSerializer.Deserialize<GmailMailbox.RawMessage>(wire.Body).Raw;
+    var mail = ParseMail(GmailMailbox.FromBase64Url(raw));
     Assert.Equal("<one@example.test>", mail.InReplyTo);
     Assert.Equal(sent.MessageId, mail.MessageId);
     Assert.Equal("Acme Support <support@acme.test>", mail.From);
@@ -192,7 +192,7 @@ void a_mailbox_with_a_push_topic_is_watched_through_pub_sub_until_gmail_says() {
 
 [Test(Inbox)]
 void a_push_signed_by_the_subscriptions_service_account_wakes_a_fetch_of_the_history() {
-  PushSenderOf.Stub(audience => "mail-push@acme.iam.gserviceaccount.com");
+  GmailMailbox.PushSenderOf.Stub(audience => "mail-push@acme.iam.gserviceaccount.com");
   runas (Ada) { WatchPushBox(); }
   runas (Ada) {
     Arrive("m-9", 1001, Mail("<pushed@example.test>", "Pushed in"));
@@ -211,7 +211,7 @@ void a_push_signed_by_the_subscriptions_service_account_wakes_a_fetch_of_the_his
 
 [Test(Inbox)]
 void a_push_signed_by_anyone_else_is_refused_and_wakes_nothing() {
-  PushSenderOf.Stub(audience => "someone@elsewhere.iam.gserviceaccount.com");
+  GmailMailbox.PushSenderOf.Stub(audience => "someone@elsewhere.iam.gserviceaccount.com");
   runas (Ada) { WatchPushBox(); }
   runas (Ada) {
     Assert.Equal(400, Api.Post("/api/rest/v1/mail-push/gmail", PubSub("push@acme.test", 1001)).StatusCode);
@@ -232,7 +232,7 @@ void a_push_unsigned_by_any_verified_token_is_refused() {
 
 [Test(Inbox)]
 void a_push_for_an_inbox_this_app_does_not_watch_wakes_nothing() {
-  PushSenderOf.Stub(audience => "mail-push@acme.iam.gserviceaccount.com");
+  GmailMailbox.PushSenderOf.Stub(audience => "mail-push@acme.iam.gserviceaccount.com");
   runas (Ada) { WatchPushBox(); }
   runas (Ada) {
     Assert.Equal(200, Api.Post("/api/rest/v1/mail-push/gmail", PubSub("stranger@acme.test", 1001)).StatusCode);

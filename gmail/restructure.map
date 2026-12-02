@@ -1,0 +1,18 @@
+# restructure.map — written by `osy restructure --apply`: old key -> new key, one line per moved declaration.
+# Read by the deploy and by repository checks that key by name. Keep it until the deployed move has passed them.
+Osysharp.Mail.Gmail.FromBase64Url -> Osysharp.Mail.Gmail.GmailMailbox.FromBase64Url
+Osysharp.Mail.Gmail.GmailAdded -> Osysharp.Mail.Gmail.GmailMailbox.Added
+Osysharp.Mail.Gmail.GmailHistory -> Osysharp.Mail.Gmail.GmailMailbox.HistoryEntry
+Osysharp.Mail.Gmail.GmailHistoryPage -> Osysharp.Mail.Gmail.GmailMailbox.HistoryPage
+Osysharp.Mail.Gmail.GmailMessageRef -> Osysharp.Mail.Gmail.GmailMailbox.MessageRef
+Osysharp.Mail.Gmail.GmailProfile -> Osysharp.Mail.Gmail.GmailMailbox.Profile
+Osysharp.Mail.Gmail.GmailPushData -> Osysharp.Mail.Gmail.GmailMailbox.PushData
+Osysharp.Mail.Gmail.GmailRaw -> Osysharp.Mail.Gmail.GmailMailbox.RawMessage
+Osysharp.Mail.Gmail.GmailSent -> Osysharp.Mail.Gmail.GmailMailbox.Sent
+Osysharp.Mail.Gmail.GmailToken -> Osysharp.Mail.Gmail.GmailMailbox.Token
+Osysharp.Mail.Gmail.GmailWatch -> Osysharp.Mail.Gmail.GmailMailbox.Watch
+Osysharp.Mail.Gmail.GmailWatchRequest -> Osysharp.Mail.Gmail.GmailMailbox.WatchRequest
+Osysharp.Mail.Gmail.PubSubMessage -> Osysharp.Mail.Gmail.GmailMailbox.PubSubMessage
+Osysharp.Mail.Gmail.PubSubPush -> Osysharp.Mail.Gmail.GmailMailbox.PubSubPush
+Osysharp.Mail.Gmail.PushSenderOf -> Osysharp.Mail.Gmail.GmailMailbox.PushSenderOf
+Osysharp.Mail.Gmail.ToBase64Url -> Osysharp.Mail.Gmail.GmailMailbox.ToBase64Url

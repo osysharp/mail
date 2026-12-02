@@ -9,8 +9,8 @@
 // ⭐ The token exchange sends the client secret and the refresh token in a FORM BODY, which is how Google's token endpoint
 //    takes them — so this package says so, and the app's grant of the host is its acceptance.
 package Osysharp.Mail.Gmail {
-  version "0.3.0";
-  minPlatform "0.14.0";
+  version "1.0.0";
+  minPlatform "0.27.0";
   summary     "a Gmail / Google Workspace inbox as a mailbox for Osysharp.Mail — new mail pushed through Cloud Pub/Sub (polled without), replies sent from it, threaded.";
   model "model/*.osy";
   use Osysharp.Mail@0;
@@ -18,4 +18,5 @@ package Osysharp.Mail.Gmail {
   egress "oauth2.googleapis.com" { secretIn body "client_secret"; secretIn body "refresh_token"; }
   egress "gmail.googleapis.com";
   tests "tests";
+  layout "Osysharp.Mail.Gmail" members;
 }

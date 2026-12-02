@@ -104,7 +104,7 @@ string HistoryJson(string start) {
 
 /// base64url of a message's text — the `raw` Gmail answers.
 string RawJson(GmailMessage m) {
-  return "{\"id\":\"" + m.GmailId + "\",\"raw\":\"" + ToBase64Url(Encoding.UTF8.GetBytes(m.Raw)) + "\"}";
+  return "{\"id\":\"" + m.GmailId + "\",\"raw\":\"" + GmailMailbox.ToBase64Url(Encoding.UTF8.GetBytes(m.Raw)) + "\"}";
 }
 
 /// A message arrives in the stubbed inbox, and the mailbox's history moves on.

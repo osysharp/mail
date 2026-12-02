@@ -72,26 +72,26 @@ public class GmailMailbox : IMailbox {
     var headers = Bearer();
     if (cursor == "") {
       // START NOW: where the mailbox's history stands, and nothing from before it.
-      return new MailboxPage { Cursor = JsonSerializer.Deserialize<GmailProfile>(BodyOf(Http.Get(ApiUrl + "/profile", headers), "read the mailbox")).HistoryId };
+      return new MailboxPage { Cursor = JsonSerializer.Deserialize<Profile>(BodyOf(Http.Get(ApiUrl + "/profile", headers), "read the mailbox")).HistoryId };
     }
     var listed = Http.Get(ApiUrl + "/history?historyTypes=messageAdded&labelId=INBOX&startHistoryId="
       + Uri.EscapeDataString(cursor), headers);
     if (listed.StatusCode == 404) {
       // Google keeps about a week of history. Older than that, there is no "since": start from now, and say so.
       return new MailboxPage {
-        Cursor = JsonSerializer.Deserialize<GmailProfile>(BodyOf(Http.Get(ApiUrl + "/profile", headers), "read the mailbox")).HistoryId,
+        Cursor = JsonSerializer.Deserialize<Profile>(BodyOf(Http.Get(ApiUrl + "/profile", headers), "read the mailbox")).HistoryId,
         Notice = $"Gmail no longer kept the mailbox's history from {cursor} — mail that arrived in '{Address}' while it "
           + "was not being read was not taken in. Watching resumed from now.",
       };
     }
-    var page = JsonSerializer.Deserialize<GmailHistoryPage>(BodyOf(listed, "list new mail"));
+    var page = JsonSerializer.Deserialize<HistoryPage>(BodyOf(listed, "list new mail"));
     var result = new MailboxPage { Cursor = cursor };
     foreach (var record in page.History) {
       foreach (var added in record.MessagesAdded) {
         if (result.Items.Count >= max) { return result; }   // the cursor stays at the last record fully taken
         var labels = added.Message.LabelIds;
         if (labels.Contains("SENT") || labels.Contains("DRAFT") || !labels.Contains("INBOX")) { continue; }
-        var raw = JsonSerializer.Deserialize<GmailRaw>(BodyOf(Http.Get(ApiUrl + "/messages/" + added.Message.Id + "?format=raw", headers), "fetch a message"));
+        var raw = JsonSerializer.Deserialize<RawMessage>(BodyOf(Http.Get(ApiUrl + "/messages/" + added.Message.Id + "?format=raw", headers), "fetch a message"));
         result.Items.Add(new MailboxItem { ProviderId = added.Message.Id, Raw = FromBase64Url(raw.Raw) });
       }
       result.Cursor = record.Id;
@@ -109,8 +109,8 @@ public class GmailMailbox : IMailbox {
 
   /// `users.watch`: Gmail publishes every change to the INBOX to `PushTopic` until the watch expires (seven days).
   public MailboxSubscription Subscribe(string notifyUrl, string secret) {
-    var request = JsonSerializer.Serialize(new GmailWatchRequest { TopicName = PushTopic, LabelIds = ["INBOX"] });
-    var watched = JsonSerializer.Deserialize<GmailWatch>(BodyOf(
+    var request = JsonSerializer.Serialize(new WatchRequest { TopicName = PushTopic, LabelIds = ["INBOX"] });
+    var watched = JsonSerializer.Deserialize<Watch>(BodyOf(
       Http.Post(ApiUrl + "/watch", request, "application/json", Bearer()), "watch the inbox (users.watch)"));
     return new MailboxSubscription { Id = Address, ExpiresAt = DateTimeOffset.FromUnixTimeMilliseconds(long.Parse(watched.Expiration)).UtcDateTime };
   }
@@ -126,7 +126,7 @@ public class GmailMailbox : IMailbox {
   public List<MailboxNotice> ReadPush(string body, string notifyUrl) {
     var push = JsonSerializer.Deserialize<PubSubPush>(body);
     if (push.Message.Data == "") { return []; }
-    var change = JsonSerializer.Deserialize<GmailPushData>(Encoding.UTF8.GetString(Convert.FromBase64String(push.Message.Data)));
+    var change = JsonSerializer.Deserialize<PushData>(Encoding.UTF8.GetString(Convert.FromBase64String(push.Message.Data)));
     if (change.EmailAddress.Trim().ToLower() != Address.Trim().ToLower()) { return []; }
     var audience = PushAudience != "" ? PushAudience : notifyUrl;
     var sender = PushSenderOf(audience) ?? "";
@@ -139,9 +139,9 @@ public class GmailMailbox : IMailbox {
   }
 
   public string SendMail(MailMessage message, string idempotencyKey) {
-    var body = JsonSerializer.Serialize(new GmailRaw { Raw = ToBase64Url(RawOf(message)) });
+    var body = JsonSerializer.Serialize(new RawMessage { Raw = ToBase64Url(RawOf(message)) });
     var sent = Http.Post(ApiUrl + "/messages/send", body, "application/json", Bearer());
-    return JsonSerializer.Deserialize<GmailSent>(BodyOf(sent, "send the message")).Id;
+    return JsonSerializer.Deserialize<Sent>(BodyOf(sent, "send the message")).Id;
   }
 
   /// A fresh access token for this mailbox, from its refresh token. Asked per poll — an access token lives an hour and a
@@ -157,7 +157,7 @@ public class GmailMailbox : IMailbox {
         : $"Google's token endpoint answered {answered.StatusCode} for '{Address}'.");
     }
     var headers = new Dictionary<string, string>();
-    headers.Add("Authorization", "Bearer " + JsonSerializer.Deserialize<GmailToken>(answered.Body).AccessToken);
+    headers.Add("Authorization", "Bearer " + JsonSerializer.Deserialize<Token>(answered.Body).AccessToken);
     return headers;
   }
 
@@ -168,92 +168,93 @@ public class GmailMailbox : IMailbox {
     }
     return r.Body;
   }
-}
 
-/// Who signed the push this request carries, for `audience` — the verified email of its OpenID Connect token (the
-/// PLATFORM verified it against Google's keys before this ran; the token itself never reaches the app), or null.
-/// A function of its own so a test can stand in for Google: `PushSenderOf.Stub(a => "push@….gserviceaccount.com")`.
-public string? PushSenderOf(string audience) {
-  return Request.OidcEmail(audience);
-}
+  /// Who signed the push this request carries, for `audience` — the verified email of its OpenID Connect token (the
+  /// PLATFORM verified it against Google's keys before this ran; the token itself never reaches the app), or null.
+  /// A function of its own so a test can stand in for Google: `GmailMailbox.PushSenderOf.Stub(a => "push@….gserviceaccount.com")`.
+  public static string? PushSenderOf(string audience) {
+    return Request.OidcEmail(audience);
+  }
 
-/// base64url (RFC 4648 §5, what Gmail uses) → bytes.
-public byte[] FromBase64Url(string text) {
-  var b64 = text.Replace("-", "+").Replace("_", "/");
-  while (b64.Length % 4 != 0) { b64 = b64 + "="; }
-  return Convert.FromBase64String(b64);
-}
+  /// base64url (RFC 4648 §5, what Gmail uses) → bytes.
+  public static byte[] FromBase64Url(string text) {
+    var b64 = text.Replace("-", "+").Replace("_", "/");
+    while (b64.Length % 4 != 0) { b64 = b64 + "="; }
+    return Convert.FromBase64String(b64);
+  }
 
-/// bytes → base64url, unpadded.
-public string ToBase64Url(byte[] bytes) {
-  return Convert.ToBase64String(bytes).Replace("+", "-").Replace("/", "_").Replace("=", "");
+  /// bytes → base64url, unpadded.
+  public static string ToBase64Url(byte[] bytes) {
+    return Convert.ToBase64String(bytes).Replace("+", "-").Replace("/", "_").Replace("=", "");
+  }
+
+  public class Token {
+    [ExternalName("access_token")] public string AccessToken = "";
+  }
+
+  public class Profile {
+    public string EmailAddress = "";
+    public string HistoryId = "";
+  }
+
+  public class HistoryPage {
+    public List<HistoryEntry> History = [];
+    public string HistoryId = "";
+    public string NextPageToken = "";
+  }
+
+  public class HistoryEntry {
+    public string Id = "";
+    public List<Added> MessagesAdded = [];
+  }
+
+  public class Added {
+    public MessageRef Message = new MessageRef();
+  }
+
+  public class MessageRef {
+    public string Id = "";
+    public List<string> LabelIds = [];
+  }
+
+  public class RawMessage {
+    public string Raw = "";
+  }
+
+  public class Sent {
+    public string Id = "";
+  }
+
+  public class WatchRequest {
+    [ExternalName("topicName")] public string TopicName = "";
+    [ExternalName("labelIds")] public List<string> LabelIds = [];
+  }
+
+  public class Watch {
+    public string HistoryId = "";
+    /// Milliseconds since the epoch, as a string — Gmail's spelling.
+    public string Expiration = "0";
+  }
+
+  /// What Cloud Pub/Sub POSTs to a push endpoint.
+  public class PubSubPush {
+    public PubSubMessage Message = new PubSubMessage();
+    public string Subscription = "";
+  }
+
+  public class PubSubMessage {
+    /// base64 of the published payload.
+    public string Data = "";
+    public string MessageId = "";
+  }
+
+  /// What Gmail publishes for a change.
+  public class PushData {
+    public string EmailAddress = "";
+    /// A NUMBER on this wire (unlike the API's own string history ids).
+    public long HistoryId = 0;
+  }
 }
 
 // ── the wire ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
-public class GmailToken {
-  [ExternalName("access_token")] public string AccessToken = "";
-}
-
-public class GmailProfile {
-  public string EmailAddress = "";
-  public string HistoryId = "";
-}
-
-public class GmailHistoryPage {
-  public List<GmailHistory> History = [];
-  public string HistoryId = "";
-  public string NextPageToken = "";
-}
-
-public class GmailHistory {
-  public string Id = "";
-  public List<GmailAdded> MessagesAdded = [];
-}
-
-public class GmailAdded {
-  public GmailMessageRef Message = new GmailMessageRef();
-}
-
-public class GmailMessageRef {
-  public string Id = "";
-  public List<string> LabelIds = [];
-}
-
-public class GmailRaw {
-  public string Raw = "";
-}
-
-public class GmailSent {
-  public string Id = "";
-}
-
-public class GmailWatchRequest {
-  [ExternalName("topicName")] public string TopicName = "";
-  [ExternalName("labelIds")] public List<string> LabelIds = [];
-}
-
-public class GmailWatch {
-  public string HistoryId = "";
-  /// Milliseconds since the epoch, as a string — Gmail's spelling.
-  public string Expiration = "0";
-}
-
-/// What Cloud Pub/Sub POSTs to a push endpoint.
-public class PubSubPush {
-  public PubSubMessage Message = new PubSubMessage();
-  public string Subscription = "";
-}
-
-public class PubSubMessage {
-  /// base64 of the published payload.
-  public string Data = "";
-  public string MessageId = "";
-}
-
-/// What Gmail publishes for a change.
-public class GmailPushData {
-  public string EmailAddress = "";
-  /// A NUMBER on this wire (unlike the API's own string history ids).
-  public long HistoryId = 0;
-}

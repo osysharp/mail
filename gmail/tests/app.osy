@@ -7,7 +7,7 @@ app MailGmailKitTests {
   use Osysharp.Identity@0;
   use Osysharp.Mail@0;
   use Osysharp.Mail.Receiving@0;
-  use Osysharp.Mail.Gmail@0 { egress "oauth2.googleapis.com"; egress "gmail.googleapis.com"; }
+  use Osysharp.Mail.Gmail@1 { egress "oauth2.googleapis.com"; egress "gmail.googleapis.com"; }
   use Osysharp.Workflow;
   use Osysharp.Storage;
   use Osysharp.Http;

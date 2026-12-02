@@ -7,7 +7,7 @@ own Google credentials**. Pair it with [`Osysharp.Mail.Receiving`](https://osyri
 // app.osy
 use Osysharp.Mail@0;
 use Osysharp.Mail.Receiving@0;
-use Osysharp.Mail.Gmail@0 { egress "oauth2.googleapis.com"; egress "gmail.googleapis.com"; }
+use Osysharp.Mail.Gmail@1 { egress "oauth2.googleapis.com"; egress "gmail.googleapis.com"; }
 ```
 
 ```osy
@@ -131,8 +131,8 @@ void a_reply_goes_through_the_send_api_as_the_message_the_outbox_built() {
     Assert.Equal("gmail", sent.SentWith);
     Assert.Equal("sent-1", sent.ProviderId);
     var wire = WireLog.Single(w => w.Url == "https://gmail.googleapis.com/gmail/v1/users/me/messages/send");
-    var raw = JsonSerializer.Deserialize<GmailRaw>(wire.Body).Raw;
-    var mail = ParseMail(FromBase64Url(raw));
+    var raw = JsonSerializer.Deserialize<GmailMailbox.RawMessage>(wire.Body).Raw;
+    var mail = ParseMail(GmailMailbox.FromBase64Url(raw));
     Assert.Equal("<one@example.test>", mail.InReplyTo);
     Assert.Equal(sent.MessageId, mail.MessageId);
     Assert.Equal("Acme Support <support@acme.test>", mail.From);
