@@ -281,7 +281,7 @@ public OutgoingMail SendRendered(string to, RenderedEmail mail, string? idempote
 // ── what became of it ────────────────────────────────────────────────────────────────────────────────────────────
 
 /// A carrier reported what became of a message it took. Raised by a sender package's webhook once it has PROVEN the
-/// report came from the carrier (Osysharp.Mail.Resend's `ResendDeliveryReported` checks Resend's signature first) —
+/// report came from the carrier (Osysharp.Mail.Resend's `ResendSender.DeliveryReported` checks Resend's signature first) —
 /// never from anything a visitor typed, because a forged report would tell a person their mail bounced when it did not.
 [Event("MailDeliveryReported")]
 public sealed class MailDeliveryReported {
