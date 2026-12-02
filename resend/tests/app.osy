@@ -5,7 +5,7 @@ app MailResendKitTests {
   tests "**/*.test.osy";
   use Osysharp.Identity@0;
   use Osysharp.Mail@0;
-  use Osysharp.Mail.Resend@0 { egress "api.resend.com"; }
+  use Osysharp.Mail.Resend@1 { egress "api.resend.com"; }
   use Osysharp.Resend@0 { egress "api.resend.com"; }
   use Osysharp.Workflow;
   use Osysharp.Http;

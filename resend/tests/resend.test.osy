@@ -1,6 +1,7 @@
 using Osysharp.Http;
 using Osysharp.Identity;
 using Osysharp.Mail;
+using Osysharp.Mail.Resend;
 
 [TestFixture]
 void Desk() {
@@ -62,19 +63,19 @@ void a_bounce_resend_reports_is_kept_on_the_message_and_a_forged_one_is_not() {
   }
   // A report signed with another key is refused, and keeps nothing.
   var forged = SignedReport("not-the-apps-key", "email.bounced", "re-123", "gone@example.test");
-  Assert.Throws<ValidationException>(() => TakeResendReport(forged[0], forged[1], forged[2], forged[3]));
+  Assert.Throws<ValidationException>(() => ResendSender.TakeReport(forged[0], forged[1], forged[2], forged[3]));
   UnitOfWork.Commit();
   Background.Settle();
   runas (Ada) { Assert.Null(OutgoingMail.Single(m => m.Subject == "Your code").Delivery); }
 
   // Resend's own report: kept, in Resend's words, and the outbox answers that mail to the address did not arrive.
   var bounced = SignedReport("the-webhook-signing-key-for-tests", "email.bounced", "re-123", "gone@example.test");
-  TakeResendReport(bounced[0], bounced[1], bounced[2], bounced[3]);
+  ResendSender.TakeReport(bounced[0], bounced[1], bounced[2], bounced[3]);
   UnitOfWork.Commit();
   Background.Settle();
   // A "delivered" arriving after it does not hide the bounce.
   var delivered = SignedReport("the-webhook-signing-key-for-tests", "email.delivered", "re-123", "gone@example.test");
-  TakeResendReport(delivered[0], delivered[1], delivered[2], delivered[3]);
+  ResendSender.TakeReport(delivered[0], delivered[1], delivered[2], delivered[3]);
   UnitOfWork.Commit();
   Background.Settle();
   runas (Ada) {

@@ -8,7 +8,7 @@ Message-ID and threading headers, its attachments and its pictures, and records 
 ```osy
 // app.osy
 use Osysharp.Mail@0;
-use Osysharp.Mail.Resend@0 { egress "api.resend.com"; }
+use Osysharp.Mail.Resend@1 { egress "api.resend.com"; }
 use Osysharp.Resend@0 { egress "api.resend.com"; }
 use Osysharp.Http;
 ```
@@ -43,6 +43,7 @@ Taken from this package's own tests, which compile and run on every release.
 using Osysharp.Http;
 using Osysharp.Identity;
 using Osysharp.Mail;
+using Osysharp.Mail.Resend;
 
 [Test(Desk)]
 void a_message_reaches_resend_with_its_own_message_id_and_answers_resends_id() {
@@ -70,6 +71,7 @@ From [`tests/resend.test.osy`](tests/resend.test.osy).
 using Osysharp.Http;
 using Osysharp.Identity;
 using Osysharp.Mail;
+using Osysharp.Mail.Resend;
 
 [Test(Desk)]
 void a_reply_carries_its_threading_headers_to_resend() {
@@ -95,6 +97,7 @@ From [`tests/resend.test.osy`](tests/resend.test.osy).
 using Osysharp.Http;
 using Osysharp.Identity;
 using Osysharp.Mail;
+using Osysharp.Mail.Resend;
 
 [Test(Desk)]
 void a_mail_resend_refused_goes_once_resend_is_back() {

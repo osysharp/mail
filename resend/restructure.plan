@@ -1,0 +1,57 @@
+# restructure.plan — Osysharp.Mail.Resend
+# Written by `osy restructure --plan`. It changes no source: review it in a diff, then choose
+#   a home: add `pin <Name> -> <Type>` under "pins";
+#   a name: edit the third column of its line in the rename list;
+#   a class or an actor stays a type where it is: add `keep <Name>` under "pins".
+# Run `osy restructure --plan` again: it keeps your lines and checks each one.
+# `osy restructure --apply` moves exactly the rows below, and refuses a plan the code no longer gives.
+#
+# folder: the whole package
+# 4 declarations: 3 given a home (0 as instance members, 0 beside their type), 0 tied, 0 with no home, 1 stay.
+# names: 2 renamed, 0 need a name, 1 keep theirs.
+
+## dependents — 2 projects use the package: read for what they name, rewritten by --apply, checked and tested with it
+../../admin             app
+../../demo/auth-demo    app
+
+## docs — 2 pages read, 8 osy samples: rewritten by --apply through the same map; a part of a sample that does not parse is left as it is
+../../Docs/reference/ui/mail-kit.md
+README.md
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-kit.md:37
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-kit.md:39
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-kit.md:43
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-kit.md:106
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-kit.md:133
+# left untouched, does not parse as Osy#: README.md:9
+
+## prose that may name a moved declaration — bare words, not rewritten: read each, and rewrite the ones that mean it
+# ../../admin/model/infra/agent-runner.osy:308: Report
+# ../../admin/model/infra/app-deployer.osy:73: Report
+# ../../admin/model/infra/foundry-products.osy:174: Report
+# ../../admin/model/infra/problem-reports.osy:108: Report
+# model/ResendSender.osy:55: ResendDeliveryReported
+
+## homes — name, kind, home, as; why; how many references name it
+Report                  function  -> ResendSender        static              # names it most · 4 references in 1 file
+ResendDeliveryReported  function  -> ResendSender        static              # pinned · 1 reference in 1 file; used by new Endpoint(ResendDeliveryReported)
+TakeResendReport        function  -> ResendSender        static              # names it most · 7 references in 3 files
+
+## stays
+ResendSender            class     # a class with behaviour stays its own type
+
+## ties — nothing is guessed: each stays where it is until you pin it
+
+## no home — nothing ties it to one of the folder's types; it stays
+
+## could be instance — its first parameter is its home, but it is published by name, a saga undo calls it, it has overloads or a caller passes null, so it stays static
+
+## could be private — every reference is inside its home; the tool never narrows, a reviewer may
+Report
+
+## pins
+pin ResendDeliveryReported -> ResendSender
+
+## rename list — old name, the tool's proposal, the name it gets. Edit the third column to choose another.
+Report                  ResendSender.Report                  ResendSender.Report
+ResendDeliveryReported  ResendSender.DeliveryReported        ResendSender.DeliveryReported
+TakeResendReport        ResendSender.TakeResendReport        ResendSender.TakeReport              # yours
