@@ -66,6 +66,7 @@ public interface IMailSender {
   /// Send one message. It carries its `MessageId` and threading headers already; send them as they are. Answer the
   /// carrier's own id for it (what its support asks for). `idempotencyKey` is stable per message: a retried delivery
   /// must send once. Throw `ExternalServiceException` on failure — the outbox retries.
+  [Effects(Effect.Sends)]
   string SendMail(MailMessage message, string idempotencyKey);
   /// Why it is not ready, in a sentence the person reading the outbox can act on — it is written on each message the
   /// sender leaves HELD. The default names the sender; a sender that knows WHICH setting is missing should say so.
@@ -103,6 +104,7 @@ public interface IMailbox {
   MailboxPage Fetch(string cursor, int max);
   /// Send one message AS this mailbox. It carries its Message-ID and threading headers already; send them as they are.
   /// Answer the provider's own id for it. `idempotencyKey` is stable per message.
+  [Effects(Effect.Sends)]
   string SendMail(MailMessage message, string idempotencyKey);
 
   // ── push (0.6.0) — every member DEFAULTED, so a mailbox written before it is simply polled ────────────

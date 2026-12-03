@@ -187,6 +187,7 @@ TimeSpan RetryWaitOf(OutgoingMail m) {
 ///
 /// `idempotencyKey`: the same key twice is ONE message — a handler that runs twice (a redelivered event, a retried step)
 /// does not mail twice. Derive it from what the mail is about ("reset-<account>-<request>"), never from the time.
+[Effects(Effect.Sends)]
 public OutgoingMail SendMail(MailMessage message, string? idempotencyKey = null) {
   if (idempotencyKey != null) {
     var already = OutgoingMail.FirstOrDefault(m => m.IdempotencyKey == idempotencyKey);
