@@ -139,7 +139,7 @@ public class GmailMailbox : IMailbox {
   }
 
   public string SendMail(MailMessage message, string idempotencyKey) {
-    var body = JsonSerializer.Serialize(new RawMessage { Raw = ToBase64Url(RawOf(message)) });
+    var body = JsonSerializer.Serialize(new RawMessage { Raw = ToBase64Url(MailMessage.BytesOf(message)) });
     var sent = Http.Post(ApiUrl + "/messages/send", body, "application/json", Bearer());
     return JsonSerializer.Deserialize<Sent>(BodyOf(sent, "send the message")).Id;
   }

@@ -101,7 +101,7 @@ void mail_added_to_the_inbox_is_fetched_whole_and_kept_and_sent_mail_is_not() {
 [Test(Inbox)]
 void a_reply_goes_through_the_send_api_as_the_message_the_outbox_built() {
   runas (Ada) {
-    var reply = SendMail(new MailMessage {
+    var reply = Osysharp.Mail.OutgoingMail.Send(new MailMessage {
       From = "Acme Support <support@acme.test>", To = ["cus@example.test"], Subject = "Re: Broken export",
       Text = "Fixed.", InReplyTo = "<one@example.test>", References = ["<one@example.test>"],
     });
@@ -115,7 +115,7 @@ void a_reply_goes_through_the_send_api_as_the_message_the_outbox_built() {
     Assert.Equal("sent-1", sent.ProviderId);
     var wire = WireLog.Single(w => w.Url == "https://gmail.googleapis.com/gmail/v1/users/me/messages/send");
     var raw = JsonSerializer.Deserialize<GmailMailbox.RawMessage>(wire.Body).Raw;
-    var mail = ParseMail(GmailMailbox.FromBase64Url(raw));
+    var mail = MailMessage.Parse(GmailMailbox.FromBase64Url(raw));
     Assert.Equal("<one@example.test>", mail.InReplyTo);
     Assert.Equal(sent.MessageId, mail.MessageId);
     Assert.Equal("Acme Support <support@acme.test>", mail.From);

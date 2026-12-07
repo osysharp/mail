@@ -5,7 +5,7 @@ own Google credentials**. Pair it with [`Osysharp.Mail.Receiving`](https://osyri
 
 ```osy
 // app.osy
-use Osysharp.Mail@0;
+use Osysharp.Mail@1;
 use Osysharp.Mail.Receiving@1;
 use Osysharp.Mail.Gmail@1 { egress "oauth2.googleapis.com"; egress "gmail.googleapis.com"; }
 ```
@@ -118,7 +118,7 @@ using Osysharp.Mail.Gmail;
 [Test(Inbox)]
 void a_reply_goes_through_the_send_api_as_the_message_the_outbox_built() {
   runas (Ada) {
-    var reply = SendMail(new MailMessage {
+    var reply = Osysharp.Mail.OutgoingMail.Send(new MailMessage {
       From = "Acme Support <support@acme.test>", To = ["cus@example.test"], Subject = "Re: Broken export",
       Text = "Fixed.", InReplyTo = "<one@example.test>", References = ["<one@example.test>"],
     });
@@ -132,7 +132,7 @@ void a_reply_goes_through_the_send_api_as_the_message_the_outbox_built() {
     Assert.Equal("sent-1", sent.ProviderId);
     var wire = WireLog.Single(w => w.Url == "https://gmail.googleapis.com/gmail/v1/users/me/messages/send");
     var raw = JsonSerializer.Deserialize<GmailMailbox.RawMessage>(wire.Body).Raw;
-    var mail = ParseMail(GmailMailbox.FromBase64Url(raw));
+    var mail = MailMessage.Parse(GmailMailbox.FromBase64Url(raw));
     Assert.Equal("<one@example.test>", mail.InReplyTo);
     Assert.Equal(sent.MessageId, mail.MessageId);
     Assert.Equal("Acme Support <support@acme.test>", mail.From);
