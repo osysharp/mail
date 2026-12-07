@@ -1,0 +1,223 @@
+# restructure.plan — Osysharp.Mail.Receiving
+# Written by `osy restructure --plan`. It changes no source: review it in a diff, then choose
+#   a home: add `pin <Name> -> <Type>` under "pins";
+#   a name: edit the third column of its line in the rename list;
+#   a class or an actor stays a type where it is: add `keep <Name>` under "pins";
+#   a narrower member: add `private <Name>` or `internal <Name>` under "pins" (the tool never narrows by itself).
+# Run `osy restructure --plan` again: it keeps your lines and checks each one.
+# `osy restructure --apply` moves exactly the rows below, and refuses a plan the code no longer gives.
+#
+# folder: the whole package
+# 37 declarations: 28 given a home (15 as instance members, 2 beside their type), 0 tied, 0 with no home, 9 stay.
+# names: 10 renamed, 0 need a name, 16 keep theirs.
+
+## dependents — 8 projects use the package: read for what they name, rewritten by --apply, checked and tested with it
+../../Apps/harbour               app
+../conversations-mail            package
+../conversations-mail/tests      app
+../mail-gmail/tests              app
+../mail-imap/tests               app
+../mail-microsoft365/tests       app
+../privacy-mail-receiving        package
+../privacy-mail-receiving/tests  app
+
+## docs — 4 pages read, 28 osy samples: rewritten by --apply through the same map; a part of a sample that does not parse is left as it is
+../../Docs/reference/ui/conversations-kit.md
+../../Docs/reference/ui/mail-receiving-kit.md
+../../Docs/reference/ui/mail-receiving-push.md
+README.md
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/conversations-kit.md:63
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/conversations-kit.md:65
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/conversations-kit.md:68
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/conversations-kit.md:295
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/conversations-kit.md:393
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-receiving-kit.md:45
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-receiving-kit.md:51
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-receiving-kit.md:56
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-receiving-push.md:29
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-receiving-push.md:41
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-receiving-push.md:53
+# left untouched, does not parse as Osy#: README.md:10
+
+## prose that may name a moved declaration — bare words, not rewritten: read each, and rewrite the ones that mean it
+# ../../Apps/harbour/locales/ar.Osysharp.Mail.Receiving.osy:100: MailboxViews
+# ../../Apps/harbour/locales/ar.Osysharp.Mail.Receiving.osy:103: MailboxViews
+# ../../Apps/harbour/locales/ar.Osysharp.Mail.Receiving.osy:12: MailboxConnectUrl
+# ../../Apps/harbour/locales/ar.Osysharp.Mail.Receiving.osy:139: ProviderName
+# ../../Apps/harbour/locales/ar.Osysharp.Mail.Receiving.osy:140: ProviderName
+# ../../Apps/harbour/locales/ar.Osysharp.Mail.Receiving.osy:141: ProviderName
+# ../../Apps/harbour/locales/ar.Osysharp.Mail.Receiving.osy:143: ProviderName
+# ../../Apps/harbour/locales/ar.Osysharp.Mail.Receiving.osy:144: ProviderName
+# ../../Apps/harbour/locales/ar.Osysharp.Mail.Receiving.osy:146: ProviderName
+# ../../Apps/harbour/locales/ar.Osysharp.Mail.Receiving.osy:147: ProviderName
+# ../../Apps/harbour/locales/ar.Osysharp.Mail.Receiving.osy:150: RetryReceivedMail
+# ../../Apps/harbour/locales/ar.Osysharp.Mail.Receiving.osy:151: RetryReceivedMail
+# ../../Apps/harbour/locales/ar.Osysharp.Mail.Receiving.osy:7: MailboxConnectUrl
+# ../../Apps/harbour/locales/ar.Osysharp.Mail.Receiving.osy:86: MailboxViews
+# ../../Apps/harbour/locales/ar.Osysharp.Mail.Receiving.osy:87: MailboxViews
+# ../../Apps/harbour/locales/ar.Osysharp.Mail.Receiving.osy:8: MailboxConnectUrl
+# ../../Apps/harbour/locales/ar.Osysharp.Mail.Receiving.osy:90: MailboxViews
+# ../../Apps/harbour/locales/ar.Osysharp.Mail.Receiving.osy:93: MailboxViews
+# ../../Apps/harbour/locales/ar.Osysharp.Mail.Receiving.osy:96: MailboxViews
+# ../../Apps/harbour/locales/ar.osy:1114: MailboxViews
+# ../../Apps/harbour/locales/ar.osy:1115: MailboxViews
+# ../../Apps/harbour/locales/sv.Osysharp.Mail.Receiving.osy:100: MailboxViews
+# ../../Apps/harbour/locales/sv.Osysharp.Mail.Receiving.osy:103: MailboxViews
+# ../../Apps/harbour/locales/sv.Osysharp.Mail.Receiving.osy:12: MailboxConnectUrl
+# ../../Apps/harbour/locales/sv.Osysharp.Mail.Receiving.osy:139: ProviderName
+# ../../Apps/harbour/locales/sv.Osysharp.Mail.Receiving.osy:140: ProviderName
+# ../../Apps/harbour/locales/sv.Osysharp.Mail.Receiving.osy:141: ProviderName
+# ../../Apps/harbour/locales/sv.Osysharp.Mail.Receiving.osy:143: ProviderName
+# ../../Apps/harbour/locales/sv.Osysharp.Mail.Receiving.osy:144: ProviderName
+# ../../Apps/harbour/locales/sv.Osysharp.Mail.Receiving.osy:146: ProviderName
+# ../../Apps/harbour/locales/sv.Osysharp.Mail.Receiving.osy:147: ProviderName
+# ../../Apps/harbour/locales/sv.Osysharp.Mail.Receiving.osy:150: RetryReceivedMail
+# ../../Apps/harbour/locales/sv.Osysharp.Mail.Receiving.osy:151: RetryReceivedMail
+# ../../Apps/harbour/locales/sv.Osysharp.Mail.Receiving.osy:7: MailboxConnectUrl
+# ../../Apps/harbour/locales/sv.Osysharp.Mail.Receiving.osy:86: MailboxViews
+# ../../Apps/harbour/locales/sv.Osysharp.Mail.Receiving.osy:87: MailboxViews
+# ../../Apps/harbour/locales/sv.Osysharp.Mail.Receiving.osy:8: MailboxConnectUrl
+# ../../Apps/harbour/locales/sv.Osysharp.Mail.Receiving.osy:90: MailboxViews
+# ../../Apps/harbour/locales/sv.Osysharp.Mail.Receiving.osy:93: MailboxViews
+# ../../Apps/harbour/locales/sv.Osysharp.Mail.Receiving.osy:96: MailboxViews
+# ../../Apps/harbour/locales/sv.osy:1114: MailboxViews
+# ../../Apps/harbour/locales/sv.osy:1115: MailboxViews
+# ../../Docs/reference/ui/mail-receiving-kit.md:13: WatchMailbox
+# ../../Docs/reference/ui/mail-receiving-kit.md:14: EraseMailFrom
+# ../../Docs/reference/ui/mail-receiving-kit.md:14: RetryReceivedMail
+# ../../Docs/reference/ui/mail-receiving-kit.md:18: MailboxPushed
+# ../../Docs/reference/ui/mail-receiving-push.md:15: MailboxPushed
+# model/Receiving.osy:16: WatchMailbox
+# model/Receiving.osy:330: MailboxPushed
+# model/Receiving.osy:35: EraseMailFrom
+
+## homes — name, kind, home, as; why; how many references name it
+Clip                     function  -> MailboxWatch        static              # its users · 3 references in 1 file
+EndPush                  function  -> MailboxWatch        instance (watch)    # first parameter · 2 references in 1 file
+EraseMailFrom            function  -> ReceivedMail        static              # names it most · 3 references in 3 files
+FirstPollAfter           function  -> MailboxWatch        instance (watch)    # first parameter · 1 reference in 1 file
+HandBackoff              function  -> ReceivedMail        instance (row)      # first parameter · 1 reference in 1 file
+HandReceived             function  -> ReceivedMail        instance (row)      # first parameter · 1 reference in 1 file
+KeepMessage              function  -> MailboxWatch        instance (watch)    # first parameter · 1 reference in 1 file
+KeepPushAlive            function  -> MailboxWatch        instance (watch)    # first parameter · 3 references in 1 file
+MailboxConnectUrl        function  -> MailboxWatch        static              # pinned · 6 references in 3 files
+MailboxPushed            function  -> MailboxPush         static              # pinned · 4 references in 4 files; used by new Endpoint(MailboxPushed)
+MailboxViews             function  -> MailboxView         static              # pinned · 12 references in 3 files
+NotePush                 function  -> MailboxWatch        instance (watch)    # first parameter · 3 references in 1 file
+NotifyUrlFor             function  -> MailboxPush         static              # pinned · 2 references in 1 file
+OriginalName             function  -> MailboxWatch        static              # its users · 1 reference in 1 file
+PollEveryFor             function  -> MailboxWatch        instance (watch)    # first parameter · 2 references in 1 file
+PollMailbox              function  -> MailboxWatch        instance (watch)    # first parameter · 1 reference in 1 file
+PollUntilCaughtUp        function  -> MailboxWatch        instance (watch)    # first parameter · 2 references in 1 file
+ProviderName             function  -> MailboxView         static              # its users · 1 reference in 1 file
+PushIsLive               function  -> MailboxWatch        instance (watch)    # first parameter · 4 references in 1 file
+RetryReceivedMail        function  -> ReceivedMail        instance (mail)     # first parameter · 2 references in 2 files
+SendMailThroughAgain     function  -> ReceivedMail        instance (mail)     # first parameter · 1 reference in 1 file
+StartWatchingMailbox     function  -> MailboxWatch        static              # pinned · 5 references in 3 files
+StopWatchingMailbox      function  -> MailboxWatch        instance (watch)    # first parameter · 4 references in 4 files
+StopWatchingMailboxAt    function  -> MailboxWatch        static              # names it most · 3 references in 3 files
+TakeNotice               function  -> MailboxWatch        instance (watch)    # first parameter · 2 references in 1 file
+WatchMailbox             function  -> MailboxWatch        static              # returns its type · 9 references in 7 files
+
+## beside — a workflow stays its own type, in its tracked entity's file
+MailboxPolling           workflow  -> MailboxWatch        # it tracks MailboxWatch; a workflow stays its own type
+ReceivedMailHandling     workflow  -> ReceivedMail        # it tracks ReceivedMail; a workflow stays its own type
+
+## files — each goes to a file of its own, named after it, beside the one it leaves (the layout: a file is about one thing)
+MailboxWatchState        enum      -> model/MailboxWatchState.osy # from model/Receiving.osy
+ReceivedMailStatus       enum      -> model/ReceivedMailStatus.osy # from model/Receiving.osy
+MailboxWatch             entity    -> model/MailboxWatch.osy  # from model/Receiving.osy
+ReceivedMail             entity    -> model/ReceivedMail.osy  # from model/Receiving.osy
+MailboxPolling           workflow  -> model/MailboxWatch.osy  # from model/Receiving.osy
+ReceivedMailHandling     workflow  -> model/ReceivedMail.osy  # from model/Receiving.osy
+ManagesMailboxes         policy    -> model/ManagesMailboxes.osy # from model/Settings.osy
+MailboxView              class     -> model/MailboxView.osy   # from model/Settings.osy
+MailboxSettingsSections  class     -> model/MailboxSettingsSections.osy # from model/Settings.osy
+MailboxSettings          component -> model/MailboxSettings.osy # from model/Settings.osy
+
+## stays
+MailboxPush              class     # a class with behaviour stays its own type
+MailboxSettings          component # a type of its own
+MailboxSettingsSections  class     # a class with behaviour stays its own type
+MailboxView              class     # a class the plan gives members stays its own type
+MailboxWatch             entity    # a type of its own
+MailboxWatchState        enum      # an enum keeps its name and place (it may type a stored field)
+ManagesMailboxes         policy    # a virtual or supplied policy is answered by its top-level name; it stays (design §2.3)
+ReceivedMail             entity    # a type of its own
+ReceivedMailStatus       enum      # an enum keeps its name and place (it may type a stored field)
+
+## ties — nothing is guessed: each stays where it is until you pin it
+
+## no home — nothing ties it to one of the folder's types; it stays
+
+## could be instance — its first parameter is its home, but it is published by name, a saga undo calls it, it has overloads, a caller passes null or it is [JudgedFor] a parameter, so it stays static
+
+## could be private — every reference is inside its home; the tool never narrows, a reviewer may (`private <Name>` under "pins")
+Clip
+EndPush
+FirstPollAfter
+HandBackoff
+HandReceived
+KeepMessage
+KeepPushAlive
+NotePush
+OriginalName
+PollEveryFor
+PollMailbox
+PollUntilCaughtUp
+ProviderName
+PushIsLive
+TakeNotice
+
+## internal components — public, and drawn only by the package's own components: --apply writes `internal component` (a public component is the package's surface; draw it from an app, or name it in the package's docs, to keep it public)
+
+## pins
+pin MailboxConnectUrl -> MailboxWatch
+pin MailboxPushed -> MailboxPush
+pin MailboxViews -> MailboxView
+pin NotifyUrlFor -> MailboxPush
+pin StartWatchingMailbox -> MailboxWatch
+internal Clip
+internal EndPush
+internal FirstPollAfter
+internal HandBackoff
+internal HandReceived
+internal KeepMessage
+internal KeepPushAlive
+internal NotePush
+internal NotifyUrlFor
+internal OriginalName
+internal PollEveryFor
+internal PollMailbox
+internal PollUntilCaughtUp
+internal ProviderName
+internal PushIsLive
+internal TakeNotice
+
+## rename list — old name, the tool's proposal, the name it gets. Edit the third column to choose another.
+Clip                     MailboxWatch.Clip                   MailboxWatch.Clip
+EndPush                  watch.EndPush                       watch.EndPush
+EraseMailFrom            ReceivedMail.EraseMailFrom          ReceivedMail.EraseFrom              # yours
+FirstPollAfter           watch.FirstPollAfter                watch.FirstPollAfter
+HandBackoff              row.HandBackoff                     row.HandBackoff
+HandReceived             row.HandReceived                    row.HandReceived
+KeepMessage              watch.KeepMessage                   watch.KeepMessage
+KeepPushAlive            watch.KeepPushAlive                 watch.KeepPushAlive
+MailboxConnectUrl        MailboxWatch.ConnectUrl             MailboxWatch.ConnectUrl
+MailboxPushed            MailboxPush.MailboxPushed           MailboxPush.Receive                 # needs a name: one word (candidate `Pushed`); yours
+MailboxViews             MailboxView.MailboxViews            MailboxView.All                     # needs a name: empty; yours
+NotePush                 watch.NotePush                      watch.NotePush
+NotifyUrlFor             MailboxPush.NotifyUrlFor            MailboxPush.NotifyUrlFor
+OriginalName             MailboxWatch.OriginalName           MailboxWatch.OriginalName
+PollEveryFor             watch.PollEveryFor                  watch.PollEveryFor
+PollMailbox              watch.PollMailbox                   watch.PollMailbox
+PollUntilCaughtUp        watch.PollUntilCaughtUp             watch.PollUntilCaughtUp
+ProviderName             MailboxView.ProviderName            MailboxView.ProviderName
+PushIsLive               watch.PushIsLive                    watch.PushIsLive
+RetryReceivedMail        mail.RetryReceivedMail              mail.Retry                          # needs a name: one word (candidate `Retry`); yours
+SendMailThroughAgain     mail.SendMailThroughAgain           mail.SendThroughAgain               # yours
+StartWatchingMailbox     MailboxWatch.StartWatchingMailbox   MailboxWatch.StartAt                # yours
+StopWatchingMailbox      watch.StopWatchingMailbox           watch.Stop                          # yours
+StopWatchingMailboxAt    MailboxWatch.StopWatchingMailboxAt  MailboxWatch.StopAt                 # yours
+TakeNotice               watch.TakeNotice                    watch.TakeNotice
+WatchMailbox             MailboxWatch.WatchMailbox           MailboxWatch.Start                  # needs a name: one word (candidate `Mailbox`); yours

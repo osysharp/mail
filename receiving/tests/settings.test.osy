@@ -35,30 +35,30 @@ void nobody_else_is_shown_it() {
 [Test(Managed)]
 void a_manager_sees_each_mailbox_starts_watching_it_and_stops() {
   runas (Manager) {
-    var before = MailboxViews().Single(v => v.Address == "help@acme.test");
+    var before = MailboxView.All().Single(v => v.Address == "help@acme.test");
     Assert.Equal("Not watched", before.State);
     Assert.Equal("Polled once watched", before.Delivery);
     Assert.False(before.CanConnect);
-    StartWatchingMailbox("help@acme.test");
+    MailboxWatch.StartAt("help@acme.test");
     UnitOfWork.Commit();
     Workflow.Settle(MailboxWatch.Single(w => w.Address == "help@acme.test"));
   }
   runas (Manager) {
-    var after = MailboxViews().Single(v => v.Address == "help@acme.test");
+    var after = MailboxView.All().Single(v => v.Address == "help@acme.test");
     Assert.Equal("Watching", after.State);
     Assert.True(after.Watched);
-    StopWatchingMailboxAt("help@acme.test");
+    MailboxWatch.StopAt("help@acme.test");
     UnitOfWork.Commit();
   }
-  runas (Manager) { Assert.Equal("Stopped", MailboxViews().Single(v => v.Address == "help@acme.test").State); }
+  runas (Manager) { Assert.Equal("Stopped", MailboxView.All().Single(v => v.Address == "help@acme.test").State); }
 }
 
 [Test(Managed)]
 void a_mailbox_not_connected_from_a_page_says_so() {
   runas (Manager) {
-    var refused = Assert.Throws<ValidationException>(() => MailboxConnectUrl("help@acme.test"));
+    var refused = Assert.Throws<ValidationException>(() => MailboxWatch.ConnectUrl("help@acme.test"));
     Assert.Contains("is not connected from here", refused.Message);
-    var unknown = Assert.Throws<ValidationException>(() => MailboxConnectUrl("nobody@acme.test"));
+    var unknown = Assert.Throws<ValidationException>(() => MailboxWatch.ConnectUrl("nobody@acme.test"));
     Assert.Contains("is not one of this app's mailboxes", unknown.Message);
   }
 }
@@ -66,9 +66,9 @@ void a_mailbox_not_connected_from_a_page_says_so() {
 [Test(Managed)]
 void somebody_who_does_not_manage_mailboxes_can_neither_read_nor_watch_one() {
   runas (Customer) {
-    Assert.Throws(() => MailboxViews());
-    Assert.Throws(() => MailboxConnectUrl("help@acme.test"));
-    Assert.Throws(() => { StartWatchingMailbox("help@acme.test"); UnitOfWork.Commit(); });
+    Assert.Throws(() => MailboxView.All());
+    Assert.Throws(() => MailboxWatch.ConnectUrl("help@acme.test"));
+    Assert.Throws(() => { MailboxWatch.StartAt("help@acme.test"); UnitOfWork.Commit(); });
   }
   runas (Manager) { Assert.False(MailboxWatch.Any()); }
 }

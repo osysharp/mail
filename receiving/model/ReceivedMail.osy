@@ -1,0 +1,136 @@
+namespace Osysharp.Mail.Receiving;
+
+using Osysharp.Storage;
+
+/// A message a watched mailbox received — KEPT before anything acts on it, with the whole original.
+[Authority(Extensible)]
+[Unique(Mailbox, ProviderId)]
+public entity ReceivedMail {
+  [CreatedAt] DateTime? CreatedAt;
+  /// The mailbox it arrived in.
+  [Required, MaxLength(320)] string Mailbox;
+  /// The provider's own id for it, unique within its mailbox.
+  [Required, MaxLength(300)] string ProviderId;
+  /// Its RFC 5322 Message-ID — `<…@…>` — or "" when it carried none.
+  [MaxLength(300)] string MessageId = "";
+  /// Its sender's address, lower-cased — what erasure finds it by.
+  [Classification(Personal.Contact), MaxLength(320)] string From = "";
+  [Classification(Personal.Content), MaxLength(300)] string Subject = "";
+  /// The whole message as it arrived. An attachment of this row: readable exactly where the row is.
+  [Attachment] FileAsset? Original;
+  ReceivedMailStatus Status;                    // no default — ReceivedMailHandling owns it
+  int Attempts = 0;
+  /// Why the receiver could not take it, the last time it tried ("" when it did).
+  [MaxLength(1000)] string Problem = "";
+
+  // The app grants who may read received mail — `partial entity ReceivedMail { security { allow read when IsAgent; } }`
+  // — and nobody else does: it is customer data. What no grant can change: it is the RECORD of what arrived — which
+  // mailbox, from whom, the original itself — so nobody rewrites it; only erasure (the system) removes it.
+  security {
+    deny create when !IsAuthenticator && IsAuthenticated;
+    deny update Mailbox;
+    deny update ProviderId;
+    deny update MessageId;
+    deny update From;
+    deny update Original;
+  }
+
+  /// How long to wait before handing a mail over again: five minutes after the first refusal, doubling, at most two hours —
+  /// for the day the hand-off is given. Computed, so the plan's minimum interval holds at run time.
+  internal TimeSpan HandBackoff() {
+    var minutes = 5;
+    var n = 1;
+    while (n < this.Attempts && minutes < 120) { minutes = minutes * 2; n = n + 1; }
+    return TimeSpan.FromMinutes(minutes > 120 ? 120 : minutes);
+  }
+
+  /// Send a mail the receiver gave up on through again — after whatever stopped it is fixed.
+  public void Retry() {
+    if (this.Status != ReceivedMailStatus.Failed) {
+      throw new ValidationException("Only a mail that failed can be sent through again.");
+    }
+    ReceivedMailHandling.RaiseRetry(this);
+  }
+
+  /// One try. A throw from the receiver undoes everything it staged — the conversation it started, the ticket it opened —
+  /// and leaves the reason on the row; the next try starts clean.
+  internal bool HandReceived() {
+    var receiver = App.Setting<MailSetup>().Receiver;
+    if (receiver == null) {
+      this.Problem = "No receiver is set up — name one in app.Mail (`Receiver = …`). The mail is kept until there is one.";
+      return false;
+    }
+    if (this.Original == null) {
+      this.Problem = "The original of this mail is gone (erased), so there is nothing to hand over.";
+      return false;
+    }
+    this.Attempts = this.Attempts + 1;
+    var mark = UnitOfWork.Mark("receive");
+    try {
+      receiver.Received(ParseMail(File.ReadAllBytes(this.Original)),
+                        new MailReceipt { Mailbox = this.Mailbox, ProviderId = this.ProviderId, OriginalId = this.Original!.Id });
+    } catch (Exception e) {
+      UnitOfWork.RollbackTo(mark);
+      this.Problem = e.Message.Length > 1000 ? e.Message.Substring(0, 1000) : e.Message;
+      return false;
+    }
+    this.Problem = "";
+    return true;
+  }
+
+  /// Forget what was received FROM `address` — a person exercising their right to erasure: each message's row and its
+  /// original. Answers how many.
+  ///
+  /// ⚑ CALL IT FROM A WORKFLOW, which runs as the system — the way `Osysharp.Conversations`' erasure does. The originals
+  ///   belong to no person (the mailbox handed them over), so nobody's own grants could delete them; erasure is the
+  ///   system's job, and the app decides who may ASK for it.
+  [SuppressWarning("cost-unbounded-read")]   // one person's received mail — an erasure reaches every one
+  public static int EraseFrom(string address) {
+    var a = address.Trim().ToLower();
+    if (a == "") { return 0; }
+    var reached = 0;
+    foreach (var r in ReceivedMail.Where(r => r.From == a).ToList()) {
+      var original = r.Original;
+      r.Delete();
+      if (original != null) { original.Delete(); }
+      reached = reached + 1;
+    }
+    return reached;
+  }
+
+  /// Hand a mail the app could not take in to its receiver again — what the page's "Send through again" does.
+  [Authorize(ManagesMailboxes)]
+  public void SendThroughAgain() {
+    this.Retry();
+  }
+}
+
+/// Hands each kept message to `app.Mail.Receiver`, after the commit that kept it.
+public workflow ReceivedMailHandling {
+  Tracks    = ReceivedMail.Status;
+  Autostart = true;
+  Initial   = Accepted;
+
+  /// The receiver took it.
+  event Took();
+  /// Staff send a failed mail through again.
+  event Retry();
+
+  state Accepted {
+    subscribe Took() as Taken {
+      Finished {
+        Within = TimeSpan.FromDays(1);
+        Remind Hand(After = TimeSpan.Zero, ThenEvery = this.Item.HandBackoff()) {
+          if (this.Item.HandReceived()) { ReceivedMailHandling.RaiseTook(this.Item); }
+        }
+        Unfinished { goto Failed; }
+      }
+    }
+    on Taken() { goto Handled; }
+  }
+  terminal success Handled { }
+  /// Not terminal: staff can send a failed mail through again once whatever stopped it is fixed.
+  state Failed {
+    on Retry() { goto Accepted; }
+  }
+}

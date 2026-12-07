@@ -1,0 +1,363 @@
+namespace Osysharp.Mail.Receiving;
+
+// Osysharp.Mail.Receiving — the app watches one or more MAILBOXES; it is never a mail server.
+//
+//   app.Mail = new MailSetup {
+//     Mailboxes = [new GmailMailbox { Address = "support@acme.com", ClientId = "…", ClientSecret = Secret.GoogleSecret,
+//                                     RefreshToken = Secret.SupportMailbox, PushTopic = "projects/acme/topics/mail",
+//                                     PushServiceAccount = "mail-push@acme.iam.gserviceaccount.com" }],
+//     Receiver  = new IntoConversations(),
+//     PushPath  = "/api/rest/v1/mail-push",          // the app's push door — see `MailboxPush.Receive`
+//   };
+//   MailboxWatch.Start("support@acme.com");   // once — an admin's "Connect", or the app's setup
+//
+// ⚑ PUSH FIRST, A POLL AS THE SAFETY NET. A mailbox that can push (Gmail through Cloud Pub/Sub, Microsoft
+//   365 through Graph change notifications) is subscribed when it is watched, and RENEWED before it lapses — by this
+//   kit's own durable workflow, so a restart or a deploy loses nothing. A notification carries no mail: it WAKES the
+//   mailbox's fetch from where the last one stopped, and a burst of them is one fetch. Every half hour the mailbox is
+//   asked anyway, so a notification the provider dropped makes a mail late, never lost. A mailbox that cannot push
+//   (IMAP), or whose push is not working, is polled at its own interval — no more often than the app's plan allows.
+//
+// ⚑ THREE STEPS, EACH DURABLE, AND THE ORDER IS THE GUARANTEE:
+//   1. `MailboxPolling` asks the mailbox for what arrived since its cursor — when woken, and on its interval.
+//   2. Each message is KEPT — a `ReceivedMail` row with the whole original as a file — before anything acts on it. The
+//      provider's id is unique per mailbox and the Message-ID across them, so a message seen twice (a retried poll, a
+//      mail sent to two monitored addresses, a push and the safety net) is one message.
+//   3. `ReceivedMailHandling` hands it to `app.Mail.Receiver` in a unit of work of its own, after the commit that kept
+//      it; a throw undoes what the receiver did and it is tried again, backing off, for a day, then marked Failed with
+//      the reason, where staff can see it and send it through again (`ReceivedMail.Retry`).
+//
+// ⚑ RECEIVED MAIL IS CUSTOMER DATA. Nobody reads these rows unless the app grants it — `partial entity ReceivedMail {
+//   security { allow read when IsAgent; } }` — and `ReceivedMail.EraseFrom(address)` forgets what came from a person, original and
+//   all, for the right to erasure.
+
+/// A mailbox the app is watching — one row per address, made by `MailboxWatch.Start`. Its poll writes where it got to.
+[Authority(Extensible)]
+public entity MailboxWatch {
+  /// The mailbox's address — the `Address` of one of `app.Mail.Mailboxes`.
+  [Required, Unique, MaxLength(320)] string Address;
+  MailboxWatchState State;                      // no default — MailboxPolling owns it
+  /// Where the last poll got to — the mailbox's own cursor, opaque to everything else.
+  [MaxLength(2000)] string Cursor = "";
+  DateTime? LastPolledAt;
+  /// Why the last poll could not read the mailbox ("" when it could) — what an admin reads to fix it.
+  [MaxLength(500)] string Problem = "";
+  /// How many messages this mailbox has handed over.
+  int Received = 0;
+  /// The provider's id for this mailbox's push subscription (a Graph subscription id; the address, for Gmail), or null
+  /// while nothing pushes. A Graph notification finds its watch by it.
+  [Unique, MaxLength(300)] string? PushId;
+  /// When the push subscription lapses unless renewed — the renewal comes well before.
+  DateTime? PushExpiresAt;
+  /// When the current push subscription was made or last renewed.
+  DateTime? PushRenewedAt;
+  /// The secret the provider echoes on each notification (Graph's `clientState`) — how a notification proves it is
+  /// about OUR subscription. Never shown.
+  [MaxLength(100)] string PushSecret = "";
+  /// Why this mailbox is not pushing ("" when it is, or cannot) — what an admin reads to fix it. It is still polled.
+  [MaxLength(500)] string PushProblem = "";
+  /// The last notification that woke it, and how many have.
+  DateTime? LastPushAt;
+  int Pushes = 0;
+  /// A notification said the subscription itself needs attention (Graph: reauthorization, removal) — renewed on the
+  /// next fetch rather than inside the provider's three-second answer window.
+  bool PushRenewDue = false;
+
+  // The app grants who may watch and read — `partial entity MailboxWatch { security { allow read, create when IsAdmin; } }`.
+  // What no grant can change: a watch is FOR one mailbox; where its poll got to, and its push subscription, are the
+  // workflow's alone; and the secret a provider echoes is never read by anyone.
+  security {
+    deny update Address;
+    deny update Cursor;
+    deny update Received;
+    deny update PushId;
+    deny update PushExpiresAt;
+    deny update PushRenewedAt;
+    deny update PushSecret;
+    deny read PushSecret;
+    deny update Pushes;
+  }
+
+  /// Watch a mailbox — from now on, what arrives in it is kept and handed over. The address must be one of
+  /// `app.Mail.Mailboxes`; watching one twice is watching it once. Answers the watch.
+  public static MailboxWatch Start(string address) {
+    var a = address.Trim().ToLower();
+    if (!App.Setting<MailSetup>().Mailboxes.Any(m => m.Address.Trim().ToLower() == a)) {
+      throw new ValidationException($"'{address}' is not one of this app's mailboxes. Add it to `app.Mail.Mailboxes` first.");
+    }
+    var existing = MailboxWatch.FirstOrDefault(w => w.Address == a);
+    if (existing != null) { return existing; }
+    return new MailboxWatch { Address = a };
+  }
+
+  /// Stop watching a mailbox. What it already handed over is kept; its push subscription is cancelled.
+  public void Stop() {
+    MailboxPolling.RaiseStop(this);
+  }
+
+  /// The first ask is due at once; a run that re-enters `Watching` after a push-woken fetch waits its interval instead.
+  internal TimeSpan FirstPollAfter() {
+    return this.LastPolledAt == null ? TimeSpan.Zero : this.PollEveryFor();
+  }
+
+  /// How often to ask: the safety net while this mailbox's push is live, its own polling interval while it is not.
+  /// The plan's minimum interval raises either at run time (Osyrin: free apps no more often than every 15 minutes).
+  internal TimeSpan PollEveryFor() {
+    var box = MailboxAt(this.Address);
+    if (box == null) { return TimeSpan.FromMinutes(30); }
+    return this.PushIsLive() ? box.SafetyNetEvery() : box.PollEvery();
+  }
+
+  /// Whether this mailbox's push subscription is in force right now.
+  internal bool PushIsLive() {
+    return this.PushId != null && this.PushExpiresAt != null && this.PushExpiresAt > DateTime.UtcNow;
+  }
+
+  /// Subscribe a mailbox that can push, renew a subscription past half its life, and say why when neither can be done.
+  /// Any failure leaves the mailbox POLLED at its own interval — it is never left unwatched.
+  internal void KeepPushAlive() {
+    // A provider that ASKED for a renewal (Graph's reauthorizationRequired) gets one now, whatever its age.
+    var asked = this.PushRenewDue;
+    this.PushRenewDue = false;
+    var box = MailboxAt(this.Address);
+    if (box == null || !box.CanPush()) { this.PushProblem = ""; return; }
+    if (!box.IsReady()) { this.PushProblem = box.NotReadyReason(); return; }
+    var url = MailboxPush.NotifyUrlFor(box);
+    if (url == "") {
+      this.PushProblem = "This mailbox can push, but the app has no push endpoint — set `PushPath` in app.Mail and publish "
+        + "`MailboxPush.Receive` there. Until then it is polled.";
+      return;
+    }
+    var now = DateTime.UtcNow;
+    if (!asked && this.PushIsLive() && this.PushRenewedAt != null) {
+      var halfLife = (this.PushExpiresAt!.Value - this.PushRenewedAt!.Value).TotalMinutes / 2;
+      if (now < this.PushRenewedAt!.Value.AddMinutes(halfLife)) { return; }   // not due yet
+    }
+    try {
+      // A RENEWAL keeps the secret the subscription was made with — Graph renews by PATCHing the expiry and goes on
+      // echoing the original `clientState`, so a fresh secret here would make every later notification look forged.
+      var secret = this.PushIsLive() && this.PushSecret != "" ? this.PushSecret : Security.RandomHex(32);
+      MailboxSubscription made;
+      if (this.PushIsLive()) {
+        made = box.Renew(new MailboxSubscription { Id = this.PushId!, ExpiresAt = this.PushExpiresAt!.Value }, url, secret);
+      } else {
+        made = box.Subscribe(url, secret);
+      }
+      this.PushId = made.Id;
+      this.PushExpiresAt = made.ExpiresAt;
+      this.PushRenewedAt = now;
+      this.PushSecret = secret;
+      this.PushProblem = "";
+      Log.Debug("Mailbox {Address}: push subscription {Subscription} in force until {Expires}", this.Address, made.Id, made.ExpiresAt);
+    } catch (ExternalServiceException e) {
+      this.PushProblem = Clip($"The provider would not set up push: {e.Message} It is polled until it does.", 500);
+      Log.Warning("Mailbox {Address}: push could not be set up — {Problem}", this.Address, e.Message);
+    } catch (ValidationException e) {
+      this.PushProblem = Clip(e.Message, 500);
+      Log.Warning("Mailbox {Address}: push could not be set up — {Problem}", this.Address, e.Message);
+    }
+  }
+
+  /// Cancel the push subscription of a watch that is stopping — best effort: a lapsed one costs nothing.
+  internal void EndPush() {
+    var box = MailboxAt(this.Address);
+    if (box != null && this.PushId != null && box.CanPush()) {
+      try {
+        box.Unsubscribe(new MailboxSubscription { Id = this.PushId!, ExpiresAt = this.PushExpiresAt ?? DateTime.UtcNow });
+      } catch (ExternalServiceException e) {
+        Log.Warning("Mailbox {Address}: its push subscription could not be cancelled ({Problem}); it lapses on its own", this.Address, e.Message);
+      }
+    }
+    this.PushId = null;
+    this.PushExpiresAt = null;
+  }
+
+  /// A push arrived for this watch.
+  internal void NotePush() {
+    this.LastPushAt = DateTime.UtcNow;
+    this.Pushes = this.Pushes + 1;
+  }
+
+  /// A Graph notification: answers whether it should wake a fetch. One that does not echo this watch's secret is not
+  /// ours to act on — it is logged and dropped. One about the subscription itself asks for a renewal on the next fetch.
+  internal bool TakeNotice(string clientState, string lifecycle) {
+    if (this.PushSecret == "" || !Crypto.FixedTimeEquals(clientState, this.PushSecret)) {
+      Log.Warning("Mailbox {Address}: a notification for its subscription did not carry its secret — ignored", this.Address);
+      return false;
+    }
+    this.NotePush();
+    if (lifecycle == "reauthorizationRequired" || lifecycle == "subscriptionRemoved") {
+      if (lifecycle == "subscriptionRemoved") { this.PushId = null; this.PushExpiresAt = null; }
+      this.PushRenewDue = true;
+    }
+    // A change, a `missed`, a removal — each means "look", and looking is cheap.
+    return true;
+  }
+
+  /// Fetch until the mailbox has nothing more right now — a page at a time, at most eight pages a turn (a backlog
+  /// larger than that is taken on the next turn, which a push or the safety net brings).
+  internal void PollUntilCaughtUp() {
+    var pages = 0;
+    while (pages < 8 && this.PollMailbox()) { pages = pages + 1; }
+  }
+
+  /// One poll: what arrived since the watch's cursor, each message kept once. A mailbox that cannot be read leaves the
+  /// cursor where it was and says why on the watch; the next poll tries again. Answers whether a FULL page came back —
+  /// there may be more.
+  internal bool PollMailbox() {
+    var box = MailboxAt(this.Address);
+    this.LastPolledAt = DateTime.UtcNow;
+    if (box == null) {
+      this.Problem = $"No mailbox in app.Mail.Mailboxes has the address '{this.Address}'.";
+      return false;
+    }
+    if (!box.IsReady()) {
+      this.Problem = box.NotReadyReason();
+      return false;
+    }
+    MailboxPage page;
+    try {
+      page = box.Fetch(this.Cursor, 25);
+    } catch (ExternalServiceException e) {
+      this.Problem = Clip($"The mailbox could not be read: {e.Message}", 500);
+      Log.Warning("Mailbox {Address} could not be read: {Problem}", this.Address, e.Message);
+      return false;
+    }
+    foreach (var item in page.Items) {
+      if (this.KeepMessage(box, item)) { this.Received = this.Received + 1; }
+    }
+    var moved = page.Cursor != this.Cursor;
+    this.Cursor = page.Cursor;
+    this.Problem = page.Notice;
+    return moved && page.Items.Count >= 25;
+  }
+
+  /// `text`, cut to fit a column of `max` characters.
+  internal static string Clip(string text, int max) {
+    return text.Length > max ? text.Substring(0, max) : text;
+  }
+
+  /// Keep one message — once. Answers whether it was new.
+  internal bool KeepMessage(IMailbox box, MailboxItem item) {
+    if (item.ProviderId == "" || item.Raw.Length == 0) { return false; }
+    if (ReceivedMail.Any(r => r.Mailbox == this.Address && r.ProviderId == item.ProviderId)) { return false; }
+    var messageId = "";
+    var from = "";
+    var subject = "";
+    try {
+      var mail = ParseMail(item.Raw);
+      messageId = mail.MessageId;
+      from = AddressPart(mail.From);
+      subject = mail.Subject;
+    } catch (Exception e) {
+      // A message the parser cannot read is still KEPT — the original is the record — and the receiver is told why.
+      subject = "(could not be read)";
+    }
+    // The same message in a second watched mailbox (a mail to support@ AND billing@) is the same message.
+    if (messageId != "" && ReceivedMail.Any(r => r.MessageId == messageId)) { return false; }
+    var original = File.Create(OriginalName(messageId, item.ProviderId), "message/rfc822", item.Raw);
+    new ReceivedMail {
+      Mailbox = this.Address, ProviderId = item.ProviderId, MessageId = messageId,
+      From = from, Subject = subject.Length > 300 ? subject.Substring(0, 300) : subject, Original = original,
+    };
+    return true;
+  }
+
+  /// The original's file name — the Message-ID's local part when there is one, the provider's id otherwise.
+  internal static string OriginalName(string messageId, string providerId) {
+    var basis = messageId != "" ? messageId.Replace("<", "").Replace(">", "") : providerId;
+    var safe = Regex.Replace(basis, "[^A-Za-z0-9._@-]", "_");
+    return (safe.Length > 120 ? safe.Substring(0, 120) : safe) + ".eml";
+  }
+
+  /// The provider's consent page for connecting `address` — the inbox's own owner signs in there; the grant is kept in
+  /// the app secret the mailbox names, and the manager comes back to the mailboxes page.
+  [Authorize(ManagesMailboxes)]
+  public static string ConnectUrl(string address) {
+    var box = MailboxAt(address);
+    if (box == null) { throw new ValidationException($"'{address}' is not one of this app's mailboxes."); }
+    var c = box.Connection();
+    if (c.Client == "") { throw new ValidationException($"'{address}' is not connected from here — its credentials are set where it is configured."); }
+    return Security.OAuthConnectUrl(c.Client, c.Secret, "/settings/mailboxes", box.Address);
+  }
+
+  /// Start watching `address` — what the page's "Start watching" does.
+  [Authorize(ManagesMailboxes)]
+  public static void StartAt(string address) {
+    Start(address);
+  }
+
+  /// Stop watching `address`, when it is watched — what the page's "Stop watching" does.
+  [Authorize(ManagesMailboxes)]
+  public static void StopAt(string address) {
+    var a = address.Trim().ToLower();
+    var w = MailboxWatch.FirstOrDefault(x => x.Address == a);
+    if (w != null && w.State != MailboxWatchState.Stopped) { w.Stop(); }
+  }
+}
+
+/// Watches one mailbox: subscribes it to push where it can, renews that before it lapses, fetches whenever a push wakes
+/// it — and asks it anyway on an interval: the safety net while pushes arrive, the only way in while they do not.
+///
+/// ⚑ EVERY OUTBOUND CALL IS ON A CLOCK, NOT IN `enter` OR IN A PUSH'S ARM — the watch row is written in somebody's
+///   commit (an autostarted run's `enter` is part of it), and a push is answered within the provider's
+///   few seconds. So a push only moves the run to `Woken`; the fetch, and any renewal it asked for, run on that
+///   state's clock a moment later.
+public workflow MailboxPolling {
+  Tracks    = MailboxWatch.State;
+  Autostart = true;
+  Initial   = Watching;
+
+  event Stop();
+  /// A pushing mailbox's provider said it changed (Gmail, through Pub/Sub) — found by its address.
+  [CorrelateOn(this.Item.Address == address)]
+  event Pushed(string address);
+  /// A Graph subscription said its mailbox changed, or that the subscription needs attention — found by its id.
+  [CorrelateOn(this.Item.PushId == subscription)]
+  event Notified(string subscription, string clientState, string lifecycle);
+
+  state Watching {
+    subscribe Stop() as Stopping {
+      Finished {
+        Within = TimeSpan.FromDays(36500);
+        // The first ask is due at once (it sets the cursor of "now"); after that, on the mailbox's interval — computed,
+        // so the plan's minimum holds at run time — and not again merely because a push came and went.
+        // ⚑ The first ask also SUBSCRIBES (when it can): its interval is computed after its body runs, so it must
+        //   already know whether push is live — or the gap after it would be the polling interval, not the safety net.
+        Remind Poll(After = this.Item.FirstPollAfter(), ThenEvery = this.Item.PollEveryFor()) {
+          if (this.Item.LastPolledAt == null) { this.Item.KeepPushAlive(); }
+          this.Item.PollUntilCaughtUp();
+        }
+        // Subscribe at once, then check twice a day: a subscription past half its life is renewed (Graph's ~3 days,
+        // Gmail's 7), and one that failed is tried again.
+        Remind Renew(After = TimeSpan.Zero, ThenEvery = TimeSpan.FromHours(12)) { this.Item.KeepPushAlive(); }
+        Unfinished { }
+      }
+    }
+    subscribe Pushed() as PushedWhileWatching;
+    subscribe Notified() as NotifiedWhileWatching;
+    on Stopping() { this.Item.EndPush(); goto Stopped; }
+    on PushedWhileWatching(string address) { this.Item.NotePush(); goto Woken; }
+    on NotifiedWhileWatching(string subscription, string clientState, string lifecycle) {
+      if (this.Item.TakeNotice(clientState, lifecycle)) { goto Woken; }
+    }
+  }
+
+  /// Woken by a push: fetch in a few seconds. Every push until then is the SAME fetch — a burst of twenty mails is one
+  /// conversation with the provider, not twenty.
+  state Woken {
+    Expire { Within = TimeSpan.FromSeconds(5); Accrues = false; }
+    subscribe Stop() as StoppingWoken;
+    subscribe Pushed() as PushedWhileWoken;
+    subscribe Notified() as NotifiedWhileWoken;
+    on Expire {
+      if (this.Item.PushRenewDue) { this.Item.KeepPushAlive(); }
+      this.Item.PollUntilCaughtUp();
+      goto Watching;
+    }
+    on StoppingWoken() { this.Item.EndPush(); goto Stopped; }
+    on PushedWhileWoken(string address) { this.Item.NotePush(); }
+    on NotifiedWhileWoken(string subscription, string clientState, string lifecycle) { this.Item.TakeNotice(clientState, lifecycle); }
+  }
+  terminal cancel Stopped { }
+}

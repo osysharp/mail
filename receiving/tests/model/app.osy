@@ -165,7 +165,7 @@ workflow Erasing {
   state Asked {
     Expire { Within = TimeSpan.Zero; Accrues = false; }
     on Expire {
-      this.Item.Reached = EraseMailFrom(this.Item.Address);
+      this.Item.Reached = Osysharp.Mail.Receiving.ReceivedMail.EraseFrom(this.Item.Address);
       this.Item.WatchedFileLeft = FileAsset.Any(f => f.Id == this.Item.Watch);
       goto Done;
     }

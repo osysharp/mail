@@ -9,8 +9,8 @@ otherwise (IMAP), and asked every half hour anyway as a safety net.
 ```osy
 // app.osy
 use Osysharp.Mail@0;
-use Osysharp.Mail.Receiving@0;
-use Osysharp.Mail.Gmail@0 { egress "oauth2.googleapis.com"; egress "gmail.googleapis.com"; }
+use Osysharp.Mail.Receiving@1;
+use Osysharp.Mail.Gmail@1 { egress "oauth2.googleapis.com"; egress "gmail.googleapis.com"; }
 ```
 
 ```osy
@@ -30,12 +30,12 @@ partial entity ReceivedMail { security { allow read when IsAgent; } }
 partial entity MailboxWatch { security { allow read, create when IsAdmin; } }
 
 // Once — an admin's "Connect" button, or your setup.
-public MailboxWatch ConnectSupport() { return WatchMailbox("support@acme.com"); }
+public MailboxWatch ConnectSupport() { return MailboxWatch.Start("support@acme.com"); }
 
 // Push: where providers notify, and the door they notify (a package opens no routes — the app publishes it).
 //   app.Mail = new MailSetup { …, PushPath = "/api/rest/v1/mail-push" };
 app.Apis = [ new RestApi("MailPush") { Route = "mail-push", Auth = new ApiAuth { Anonymous = true },
-  Endpoints = [ new Endpoint(MailboxPushed) { Method = HttpMethod.Post, Path = "/{provider}", Raw = true,
+  Endpoints = [ new Endpoint(MailboxPush.Receive) { Name = "MailboxPushed", Method = HttpMethod.Post, Path = "/{provider}", Raw = true,
     Query = ["validationToken"], ContentType = "text/plain", OidcIssuer = "https://accounts.google.com" } ] } ];
 ```
 
@@ -53,7 +53,7 @@ app.Apis = [ new RestApi("MailPush") { Route = "mail-push", Auth = new ApiAuth {
   in that mailbox's Sent folder.
 - **No history import.** A mailbox connected today starts today. A provider that loses its place says so on the watch
   and resumes from now; nothing arrives twice.
-- **Erasable.** `EraseMailFrom(address)` forgets everything a person sent, originals included.
+- **Erasable.** `ReceivedMail.EraseFrom(address)` forgets everything a person sent, originals included.
 - **A settings page (0.3.0).** Settings → Channels → **Mailboxes**: each mailbox watched or not, pushed or polled and
   why, when it was last asked, what is wrong; start and stop watching; Connect with the provider's consent; and the mail
   that could not be handed on, sent through again with one press. It is for whoever `ManagesMailboxes` — your app's own
@@ -68,7 +68,7 @@ screenshot and its attached script shown on the ticket:
 
 ## Source and tests
 
-`model/Receiving.osy` is the whole package. `tests/` is its specification — a fake mailbox at the `IMailbox` seam,
+`model/MailboxWatchState.osy`, `model/ReceivedMailStatus.osy`, `model/MailboxWatch.osy`, `model/ReceivedMail.osy`, `model/MailboxPush.osy` is the whole package. `tests/` is its specification — a fake mailbox at the `IMailbox` seam,
 asserting what was KEPT and what the receiver was HANDED.
 
 ## Examples

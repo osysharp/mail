@@ -1,0 +1,28 @@
+# restructure.map — written by `osy restructure --apply`: old key -> new key, one line per moved declaration.
+# Read by the deploy and by repository checks that key by name. Keep it until the deployed move has passed them.
+Osysharp.Mail.Receiving.Clip -> Osysharp.Mail.Receiving.MailboxWatch.Clip
+Osysharp.Mail.Receiving.EndPush -> Osysharp.Mail.Receiving.MailboxWatch.EndPush
+Osysharp.Mail.Receiving.EraseMailFrom -> Osysharp.Mail.Receiving.ReceivedMail.EraseFrom
+Osysharp.Mail.Receiving.FirstPollAfter -> Osysharp.Mail.Receiving.MailboxWatch.FirstPollAfter
+Osysharp.Mail.Receiving.HandBackoff -> Osysharp.Mail.Receiving.ReceivedMail.HandBackoff
+Osysharp.Mail.Receiving.HandReceived -> Osysharp.Mail.Receiving.ReceivedMail.HandReceived
+Osysharp.Mail.Receiving.KeepMessage -> Osysharp.Mail.Receiving.MailboxWatch.KeepMessage
+Osysharp.Mail.Receiving.KeepPushAlive -> Osysharp.Mail.Receiving.MailboxWatch.KeepPushAlive
+Osysharp.Mail.Receiving.MailboxConnectUrl -> Osysharp.Mail.Receiving.MailboxWatch.ConnectUrl
+Osysharp.Mail.Receiving.MailboxPushed -> Osysharp.Mail.Receiving.MailboxPush.Receive
+Osysharp.Mail.Receiving.MailboxViews -> Osysharp.Mail.Receiving.MailboxView.All
+Osysharp.Mail.Receiving.NotePush -> Osysharp.Mail.Receiving.MailboxWatch.NotePush
+Osysharp.Mail.Receiving.NotifyUrlFor -> Osysharp.Mail.Receiving.MailboxPush.NotifyUrlFor
+Osysharp.Mail.Receiving.OriginalName -> Osysharp.Mail.Receiving.MailboxWatch.OriginalName
+Osysharp.Mail.Receiving.PollEveryFor -> Osysharp.Mail.Receiving.MailboxWatch.PollEveryFor
+Osysharp.Mail.Receiving.PollMailbox -> Osysharp.Mail.Receiving.MailboxWatch.PollMailbox
+Osysharp.Mail.Receiving.PollUntilCaughtUp -> Osysharp.Mail.Receiving.MailboxWatch.PollUntilCaughtUp
+Osysharp.Mail.Receiving.ProviderName -> Osysharp.Mail.Receiving.MailboxView.ProviderName
+Osysharp.Mail.Receiving.PushIsLive -> Osysharp.Mail.Receiving.MailboxWatch.PushIsLive
+Osysharp.Mail.Receiving.RetryReceivedMail -> Osysharp.Mail.Receiving.ReceivedMail.Retry
+Osysharp.Mail.Receiving.SendMailThroughAgain -> Osysharp.Mail.Receiving.ReceivedMail.SendThroughAgain
+Osysharp.Mail.Receiving.StartWatchingMailbox -> Osysharp.Mail.Receiving.MailboxWatch.StartAt
+Osysharp.Mail.Receiving.StopWatchingMailbox -> Osysharp.Mail.Receiving.MailboxWatch.Stop
+Osysharp.Mail.Receiving.StopWatchingMailboxAt -> Osysharp.Mail.Receiving.MailboxWatch.StopAt
+Osysharp.Mail.Receiving.TakeNotice -> Osysharp.Mail.Receiving.MailboxWatch.TakeNotice
+Osysharp.Mail.Receiving.WatchMailbox -> Osysharp.Mail.Receiving.MailboxWatch.Start

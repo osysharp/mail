@@ -1,0 +1,13 @@
+namespace Osysharp.Mail.Receiving;
+
+using Osysharp.Ui;
+
+/// The mailboxes' part of the app's settings area: "Mailboxes", under Channels, for whoever manages them.
+public class MailboxSettingsSections : ISettingsProvider {
+  public SettingsLink[] Sections() {
+    return [
+      new SettingsLink { Label = "Mailboxes", To = "/settings/mailboxes", Group = "Channels", Icon = Icons.Inbox, Order = 30,
+                         Shown = ManagesMailboxes, Hint = "The inboxes people write to: connected, pushed or polled, and what is wrong." },
+    ];
+  }
+}

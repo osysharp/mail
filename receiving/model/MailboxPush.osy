@@ -1,0 +1,53 @@
+namespace Osysharp.Mail.Receiving;
+
+using Osysharp.Workflow;
+
+/// The push door: what a mailbox that can push calls when mail lands. The app publishes it at its `PushPath`.
+public static class MailboxPush {
+  /// Where this app's push endpoint is, for a mailbox of this provider — "" when the app has none.
+  internal static string NotifyUrlFor(IMailbox box) {
+    var path = App.Setting<MailSetup>().PushPath.Trim().TrimEnd('/');
+    if (path == "") { return ""; }
+    return App.BaseUrl + (path.StartsWith("/") ? path : "/" + path) + "/" + box.Key;
+  }
+
+  /// THE APP'S PUSH DOOR — publish it in `app.Apis` at `app.Mail.PushPath` (a package opens no routes):
+  ///
+  ///   new RestApi("MailPush") { Route = "mail-push", Auth = new ApiAuth { Anonymous = true },
+  ///     Endpoints = [ new Endpoint(MailboxPush.Receive) { Name = "MailboxPushed", Method = HttpMethod.Post, Path = "/{provider}", Raw = true,
+  ///       Query = ["validationToken"], ContentType = "text/plain", OidcIssuer = "https://accounts.google.com" } ] }
+  ///
+  /// Open at the transport and proven in the body: each provider's mailbox verifies its own requests (`ReadPush` — Gmail
+  /// checks Pub/Sub's signed token, which the PLATFORM verified; Graph's notifications echo a per-subscription secret,
+  /// checked by the watch's own run). It answers Graph's validation handshake with its token, and anything else with "".
+  /// A notification carries no mail and is not trusted for any: it only wakes the watch to look.
+  [SuppressWarning("cost-clause-calls-the-server-per-element")]   // an endpoint body: it runs on the server whole, and CanPush() reads no table
+  public static string Receive(string provider) {
+    var validation = Request.Query("validationToken");
+    if (validation != null) { return validation; }
+    var body = Request.RawBody ?? "";
+    var setup = App.Setting<MailSetup>();
+    // Several mailboxes of one provider each read the same request; a notice is acted on once.
+    var seen = new List<string>();
+    foreach (var box in setup.Mailboxes.Where(m => m.Key == provider && m.CanPush()).ToList()) {
+      foreach (var notice in box.ReadPush(body, NotifyUrlFor(box))) {
+        var key = notice.Address + "|" + notice.Subscription + "|" + notice.Lifecycle;
+        if (seen.Contains(key)) { continue; }
+        seen.Add(key);
+        if (notice.Address != "") {
+          var found = MailboxPolling.CorrelatePushed(notice.Address.Trim().ToLower());
+          if (found != CorrelationOutcome.Deposited) {
+            Log.Debug("A push for {Address} woke no watch ({Outcome})", notice.Address, found);
+          }
+        }
+        if (notice.Subscription != "") {
+          var found = MailboxPolling.CorrelateNotified(notice.Subscription, notice.ClientState, notice.Lifecycle);
+          if (found != CorrelationOutcome.Deposited) {
+            Log.Debug("A notification for subscription {Subscription} woke no watch ({Outcome})", notice.Subscription, found);
+          }
+        }
+      }
+    }
+    return "";
+  }
+}

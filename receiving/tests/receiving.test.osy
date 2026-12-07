@@ -26,7 +26,7 @@ string Plain(string messageId, string subject, string body) {
 
 /// Watch the mailbox, and let its first poll run — the cursor of "now". Called as an agent.
 void Watch() {
-  var w = WatchMailbox("help@acme.test");
+  var w = MailboxWatch.Start("help@acme.test");
   UnitOfWork.Commit();
   Workflow.Settle(w);
 }
@@ -124,7 +124,7 @@ void a_mail_the_receiver_gives_up_on_is_failed_with_its_reason_and_can_be_sent_t
     Assert.Equal(ReceivedMailStatus.Failed, kept.Status);
     Assert.Equal("The desk is closed.", kept.Problem);
     ProviderState.Single().ReceiverThrows = false;
-    RetryReceivedMail(kept);
+    kept.Retry();
     UnitOfWork.Commit();
     Workflow.Settle(kept);
   }

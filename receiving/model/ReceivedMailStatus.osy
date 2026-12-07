@@ -1,0 +1,11 @@
+namespace Osysharp.Mail.Receiving;
+
+// ⚠ Appended, never inserted.
+public enum ReceivedMailStatus {
+  /// Kept, and waiting for the receiver.
+  [Label("Received")] Accepted,
+  /// The receiver took it.
+  [Label("Handled")] Handled,
+  /// The receiver threw on it for a day. Kept, with the reason; `ReceivedMail.Retry` sends it through again.
+  [Label("Failed")] Failed,
+}

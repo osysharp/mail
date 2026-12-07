@@ -145,7 +145,7 @@ void the_push_door_answers_a_validation_handshake_with_its_token_as_plain_text()
 void stopping_a_watch_cancels_its_subscription() {
   runas (Ada) { Watch(); }
   runas (Ada) {
-    StopWatchingMailbox(Help());
+    Help().Stop();
     UnitOfWork.Commit();
   }
   runas (Ada) {

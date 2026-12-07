@@ -1,0 +1,9 @@
+namespace Osysharp.Mail.Receiving;
+
+// ⚠ Appended, never inserted: an enum is stored by position.
+public enum MailboxWatchState {
+  [Label("Watching")] Watching,
+  [Label("Stopped")] Stopped,
+  /// A push said mail arrived; the fetch runs in a moment, and every further push before then is the same fetch.
+  [Label("Fetching")] Woken,
+}

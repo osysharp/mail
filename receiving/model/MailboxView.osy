@@ -1,0 +1,54 @@
+namespace Osysharp.Mail.Receiving;
+
+/// One mailbox as the page shows it — its configuration, and its watch.
+public class MailboxView {
+  public string Address = "";
+  public string Provider = "";
+  public bool Watched = false;
+  public string State = "";
+  public string Delivery = "";
+  public string LastAsked = "";
+  public string LastPush = "";
+  public int Received = 0;
+  public string Problem = "";
+  public string PushProblem = "";
+  public bool CanConnect = false;
+  public bool Connected = false;
+
+  /// Every mailbox in `app.Mail`, as the page shows it.
+  [Authorize(ManagesMailboxes)]
+  public static List<MailboxView> All() {
+    List<MailboxView> views = [];
+    foreach (var box in App.Setting<MailSetup>().Mailboxes) {
+      var a = box.Address.Trim().ToLower();
+      var w = MailboxWatch.FirstOrDefault(x => x.Address == a);
+      var c = box.Connection();
+      var v = new MailboxView { Address = box.Address, Provider = ProviderName(box.Key), CanConnect = c.Client != "", Connected = c.Connected };
+      if (w == null) {
+        v.State = "Not watched";
+        v.Delivery = box.CanPush() ? "Pushed once watched" : "Polled once watched";
+      } else {
+        v.Watched = w.State != MailboxWatchState.Stopped;
+        v.State = w.State.Label;
+        v.Delivery = w.PushId != null && w.PushExpiresAt != null && w.PushExpiresAt > DateTime.UtcNow
+          ? "Pushed — subscription renewed before " + w.PushExpiresAt!.Value.ToString("d MMM HH:mm") + " UTC; asked every half hour as a safety net"
+          : "Polled";
+        v.LastAsked = w.LastPolledAt == null ? "never" : w.LastPolledAt!.Value.ToString("d MMM HH:mm") + " UTC";
+        v.LastPush = w.LastPushAt == null ? "" : w.LastPushAt!.Value.ToString("d MMM HH:mm") + " UTC (" + w.Pushes.ToString() + " in all)";
+        v.Received = w.Received;
+        v.Problem = w.Problem;
+        v.PushProblem = w.PushProblem;
+      }
+      views.Add(v);
+    }
+    return views;
+  }
+
+  /// A provider's key as a person reads it.
+  internal static string ProviderName(string key) {
+    if (key == "gmail") { return "Google Workspace"; }
+    if (key == "microsoft365") { return "Microsoft 365"; }
+    if (key == "imap") { return "IMAP"; }
+    return key == "" ? "" : key.Substring(0, 1).ToUpper() + key.Substring(1);
+  }
+}

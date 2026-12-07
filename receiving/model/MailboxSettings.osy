@@ -1,0 +1,91 @@
+namespace Osysharp.Mail.Receiving;
+
+using Osysharp.Ui;
+
+/// The mailboxes, as a settings page.
+[Route("/settings/mailboxes")] [Layout(SettingsFrame)] [Authorize(ManagesMailboxes)] [Render(CSR)] [Title("Mailboxes")]
+public component MailboxSettings() {
+  List<MailboxView> boxes = [];
+  // The two hundred tried least — a mailbox failing more than that is a mailbox to reconnect, not a list to read.
+  live var failed = ReceivedMail.Where(r => r.Status == ReceivedMailStatus.Failed).OrderBy(r => r.Attempts).Take(200).ToList();
+  string problem = "";
+  // The provider's consent sends the manager back here, saying how it went in the fragment.
+  live var connected = Navigation.Hash.Contains("oauth_connected=");
+  live var connectError = Text.Split(Navigation.Hash, "oauth_connect_error=").Count > 1
+    ? Uri.UnescapeDataString(Text.Split(Navigation.Hash, "oauth_connect_error=")[1])
+    : "";
+
+  on mount { boxes = MailboxView.All(); }
+
+  action Connect(MailboxView m) {
+    problem = "";
+    try { Navigation.Open(MailboxWatch.ConnectUrl(m.Address), sameTab: true); }
+    catch (Exception ex) { problem = ex.Message; }
+  }
+  action Watch(MailboxView m) {
+    problem = "";
+    try { MailboxWatch.StartAt(m.Address); boxes = MailboxView.All(); }
+    catch (Exception ex) { problem = ex.Message; }
+  }
+  action Stop(MailboxView m) {
+    problem = "";
+    try { MailboxWatch.StopAt(m.Address); boxes = MailboxView.All(); }
+    catch (Exception ex) { problem = ex.Message; }
+  }
+  action Retry(ReceivedMail mail) {
+    problem = "";
+    try { mail.SendThroughAgain(); }
+    catch (Exception ex) { problem = ex.Message; }
+  }
+  action Refresh() { boxes = MailboxView.All(); }
+
+  render {
+    SettingsPage("Mailboxes", description: "The inboxes people write to. Mail arriving in a watched inbox comes into the app — pushed the moment it lands where the provider can push, and the inbox is asked every half hour as well, so nothing is missed.") {
+      if (connected) { Alert("Connected. The inbox is read with that account from now on.", tone: Tone.Success); }
+      if (connectError != "") { Alert(connectError, title: "The inbox was not connected", tone: Tone.Danger); }
+      if (problem != "") { Alert(problem, tone: Tone.Danger); }
+      SettingsSection("Inboxes") {
+        Stack(gap: 0, role: (boxes.Count == 0) ? UiRole.Group : UiRole.List, label: "Inboxes") {
+          if (boxes.Count == 0) { Text("No mailboxes are configured.", color: Colors.TextMuted, fontSize: FontSize.Caption); }
+          foreach (var m in boxes) {
+            Stack(gap: 1, py: 3, borderBW: 1, border: Colors.Border, role: UiRole.ListItem, label: m.Address) {
+              Row(gap: 3, align: Align.Center, wrap: Wrapping.Wrap) {
+                Stack(gap: 0, grow: 1, minW: "0") {
+                  Text(m.Address, fontWeight: FontWeight.Medium);
+                  Text(m.Provider + " · " + m.State + " · " + m.Delivery, fontSize: FontSize.Caption, color: Colors.TextMuted);
+                }
+                if (m.CanConnect) {
+                  Button(m.Connected ? "Connect again" : "Connect", onPress: () => Connect(m), tone: m.Connected ? Tone.Ghost : Tone.Primary, size: Size.Sm);
+                }
+                if (m.Watched) { Button("Stop watching", onPress: () => Stop(m), tone: Tone.Ghost, size: Size.Sm); }
+                else { Button("Start watching", onPress: () => Watch(m), tone: Tone.Primary, size: Size.Sm); }
+              }
+              if (m.LastAsked != "") {
+                Text("Last asked " + m.LastAsked + (m.LastPush == "" ? "" : " · last pushed " + m.LastPush) + " · " + m.Received.ToString() + " mails received",
+                     fontSize: FontSize.Caption, color: Colors.TextMuted);
+              }
+              if (m.CanConnect && !m.Connected) { Text("Not connected yet: press Connect and sign in as " + m.Address + ".", fontSize: FontSize.Caption, color: Colors.TextMuted); }
+              if (m.Problem != "") { Alert(m.Problem, title: "Reading this inbox", tone: Tone.Warning); }
+              if (m.PushProblem != "") { Alert(m.PushProblem, title: "Push", tone: Tone.Warning); }
+            }
+          }
+        }
+        Row { Button("Refresh", onPress: Refresh, tone: Tone.Ghost, size: Size.Sm); }
+      }
+      SettingsSection("Mail the app could not take in", description: "Mail that was kept but could not be handed on — tried again, backing off, for a day. Fix what stopped it, then send it through again.") {
+        Stack(gap: 0, role: (failed.Count == 0) ? UiRole.Group : UiRole.List, label: "Mail the app could not take in") {
+          if (failed.Count == 0) { Text("Nothing is waiting.", color: Colors.TextMuted, fontSize: FontSize.Caption); }
+          foreach (var f in failed) {
+            Row(gap: 3, align: Align.Center, py: 2, borderBW: 1, border: Colors.Border, role: UiRole.ListItem, label: f.Subject) {
+              Stack(gap: 0, grow: 1, minW: "0") {
+                Text(f.Subject, fontWeight: FontWeight.Medium);
+                Text(f.From + " · " + f.Problem, fontSize: FontSize.Caption, color: Colors.TextMuted);
+              }
+              Button("Send through again", onPress: () => Retry(f), tone: Tone.Ghost, size: Size.Sm);
+            }
+          }
+        }
+      }
+    }
+  }
+}
