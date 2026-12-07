@@ -50,7 +50,7 @@ string Mail(string id, string subject) {
 }
 
 void Watch() {
-  var w = WatchMailbox("support@acme.test");
+  var w = Osysharp.Mail.Receiving.MailboxWatch.Start("support@acme.test");
   UnitOfWork.Commit();
   Workflow.Settle(w);
 }
@@ -173,7 +173,7 @@ string PubSub(string address, int historyId) {
 MailboxWatch PushBox() { return MailboxWatch.Single(w => w.Address == "push@acme.test"); }
 
 void WatchPushBox() {
-  var w = WatchMailbox("push@acme.test");
+  var w = Osysharp.Mail.Receiving.MailboxWatch.Start("push@acme.test");
   UnitOfWork.Commit();
   Workflow.Settle(w);
 }
@@ -243,6 +243,6 @@ void a_push_for_an_inbox_this_app_does_not_watch_wakes_nothing() {
 [Test(Inbox)]
 void a_watch_that_stops_tells_gmail_to_stop_pushing() {
   runas (Ada) { WatchPushBox(); }
-  runas (Ada) { StopWatchingMailbox(PushBox()); UnitOfWork.Commit(); }
+  runas (Ada) { PushBox().Stop(); UnitOfWork.Commit(); }
   runas (Ada) { Assert.True(WireLog.Any(w => w.Url == "https://gmail.googleapis.com/gmail/v1/users/me/stop")); }
 }

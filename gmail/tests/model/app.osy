@@ -45,7 +45,7 @@ app.Apis = [
     Route = "mail-push",
     Auth  = new ApiAuth { Anonymous = true },
     Endpoints = [
-      new Endpoint(MailboxPushed) {
+      new Endpoint(MailboxPush.Receive) { Name = "MailboxPushed",
         Method = HttpMethod.Post, Path = "/{provider}", Raw = true,
         Query = ["validationToken"], ContentType = "text/plain", OidcIssuer = "https://accounts.google.com",
       },

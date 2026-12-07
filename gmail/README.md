@@ -6,7 +6,7 @@ own Google credentials**. Pair it with [`Osysharp.Mail.Receiving`](https://osyri
 ```osy
 // app.osy
 use Osysharp.Mail@0;
-use Osysharp.Mail.Receiving@0;
+use Osysharp.Mail.Receiving@1;
 use Osysharp.Mail.Gmail@1 { egress "oauth2.googleapis.com"; egress "gmail.googleapis.com"; }
 ```
 
@@ -34,7 +34,7 @@ Gmail API. `tests/` stubs both and asserts what reached Google and what the app 
 
 Set `PushTopic` (`projects/<project>/topics/<topic>`, with `gmail-api-push@system.gserviceaccount.com` a Publisher on
 it) and `PushServiceAccount` (the account the topic's authenticated push subscription signs with), and give
-`app.Mail.PushPath` and the push door (`MailboxPushed`, see `Osysharp.Mail.Receiving`). The inbox is then watched with
+`app.Mail.PushPath` and the push door (`MailboxPush.Receive`, see `Osysharp.Mail.Receiving`). The inbox is then watched with
 `users.watch`, renewed before Gmail's seven days are up, and each push — whose Google-signed token the PLATFORM
 verifies — wakes a fetch of the history. A half-hourly poll still runs, so a dropped push makes a mail late, never lost.
 The whole set-up, step by step: `osy docs ui-mail-receiving-push`.
