@@ -1,0 +1,11 @@
+namespace Osysharp.Mail;
+
+/// What one `IMailbox.Fetch` answered.
+public class MailboxPage {
+  public List<MailboxItem> Items = [];
+  /// Where to ask from next time — opaque to everything but the mailbox that wrote it.
+  public string Cursor = "";
+  /// Something the watch should SAY although the poll succeeded — "history older than a week is gone; watching resumes
+  /// from now". Written on the watch for an admin to read; "" when there is nothing to say.
+  public string Notice = "";
+}

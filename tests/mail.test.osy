@@ -157,11 +157,11 @@ void a_recipient_cannot_read_their_mail_out_of_the_outbox() {
 void erasing_an_address_forgets_the_mail_sent_to_it_and_keeps_the_others_record() {
   runas (Ada) {
     Notify("cus@example.test", "Your ticket", "We are on it.");
-    SendMail(new MailMessage { To = ["cus@example.test", "boss@example.test"], Subject = "The two of you",
+    OutgoingMail.Send(new MailMessage { To = ["cus@example.test", "boss@example.test"], Subject = "The two of you",
                                Text = "Both of you, please confirm." });
     Notify("other@example.test", "Another reader", "Not about Cus.");
     UnitOfWork.Commit();
-    Assert.Equal(2, EraseMailTo("Cus@Example.test"));
+    Assert.Equal(2, OutgoingMail.EraseTo("Cus@Example.test"));
     UnitOfWork.Commit();
   }
   runas (Ada) {
@@ -179,7 +179,7 @@ void erasing_an_address_never_reaches_mail_to_an_address_that_merely_contains_it
     Notify("ann@example.test", "For Ann", "Ann's words.");
     Notify("joann@example.test", "For Joann", "Joann's words.");
     UnitOfWork.Commit();
-    Assert.Equal(1, EraseMailTo("ann@example.test"));
+    Assert.Equal(1, OutgoingMail.EraseTo("ann@example.test"));
     UnitOfWork.Commit();
   }
   runas (Ada) {
@@ -194,7 +194,7 @@ void erasing_an_address_never_reaches_mail_to_an_address_that_merely_contains_it
 [Test(Desk)]
 void a_reply_from_the_mailbox_goes_out_through_it_threaded() {
   runas (Ada) {
-    var reply = SendMail(new MailMessage {
+    var reply = OutgoingMail.Send(new MailMessage {
       From = "Acme Help <help@acme.test>", To = ["cus@example.test"], Subject = "Re: The export is broken",
       Text = "Fixed — try again.", InReplyTo = "<new@example.test>", References = ["<new@example.test>"],
     });
@@ -208,7 +208,7 @@ void a_reply_from_the_mailbox_goes_out_through_it_threaded() {
     // Not through the app's default sender…
     Assert.False(Carried.Any(c => c.Subject == "Re: The export is broken"));
     // …but as RFC 5322 bytes through the mailbox, carrying the thread.
-    var wire = ParseMail(SentFromMailbox.Single(s => s.Subject == "Re: The export is broken").Raw);
+    var wire = MailMessage.Parse(SentFromMailbox.Single(s => s.Subject == "Re: The export is broken").Raw);
     Assert.Equal("<new@example.test>", wire.InReplyTo);
     Assert.Equal(sent.MessageId, wire.MessageId);
     Assert.Equal("Acme Help <help@acme.test>", wire.From);
@@ -219,7 +219,7 @@ void a_reply_from_the_mailbox_goes_out_through_it_threaded() {
 [Test(Desk)]
 void a_message_to_be_forgotten_once_sent_keeps_only_that_it_went() {
   runas (Ada) {
-    var mail = SendMail(new MailMessage { To = ["cus@example.test"], Subject = "Your data was erased",
+    var mail = OutgoingMail.Send(new MailMessage { To = ["cus@example.test"], Subject = "Your data was erased",
                                           Text = "We erased what we held about cus@example.test.", ForgetOnceSent = true });
     UnitOfWork.Commit();
     // Not sent yet: everything is kept, so it can still go.
@@ -253,7 +253,7 @@ void one_sent_mail_is_forgotten_by_its_message_id() {
     UnitOfWork.Commit();
     Workflow.Settle(one);
     Workflow.Settle(other);
-    Assert.Equal(1, ForgetSentMail(OutgoingMail.Single(m => m.Id == one.Id).MessageId));
+    Assert.Equal(1, OutgoingMail.Forget(OutgoingMail.Single(m => m.Id == one.Id).MessageId));
     var forgotten = OutgoingMail.Single(m => m.Id == one.Id);
     Assert.Equal(MailStatus.Sent, forgotten.Status);
     Assert.Equal("[erased]", forgotten.Subject);

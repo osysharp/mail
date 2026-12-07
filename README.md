@@ -6,7 +6,7 @@ when the carrier is down, and **held** (kept, with the reason) when the app has 
 its first minute, and nothing it meant to send is lost.
 
 ```osy
-SendMail(new MailMessage { To = [order.CustomerEmail], Subject = "Your order is on its way", Text = "…" }, $"shipped-{order.Id}");
+OutgoingMail.Send(new MailMessage { To = [order.CustomerEmail], Subject = "Your order is on its way", Text = "…" }, $"shipped-{order.Id}");
 ```
 
 ## Use it
@@ -14,7 +14,7 @@ SendMail(new MailMessage { To = [order.CustomerEmail], Subject = "Your order is 
 ```osy
 // app.osy
 use Osysharp.Identity@0;
-use Osysharp.Mail@0;
+use Osysharp.Mail@1;
 use Osysharp.Workflow;
 ```
 
@@ -31,10 +31,10 @@ app.Mail = new MailSetup {
 
 ## What it does
 
-- **`SendMail(message, idempotencyKey?)`** writes a row to the outbox (`OutgoingMail`) and answers it. The same key
+- **`OutgoingMail.Send(message, idempotencyKey?)`** writes a row to the outbox (`OutgoingMail`) and answers it. The same key
   twice is one message, so a handler that runs twice mails once.
-- **`SendRendered(to, rendered)`** sends an `[Email]` component's answer (Osysharp.EmailTemplates).
-- **`ReplyTo(original, text)`** makes a reply in the original's conversation.
+- **`OutgoingMail.SendRendered(to, rendered)`** sends an `[Email]` component's answer (Osysharp.EmailTemplates).
+- **`original.Reply(text)`** makes a reply in the original's conversation.
 - **Threading is first-class.** Every message has its `MessageId` (minted when the row is written, so a reply can
   thread to it at once), `InReplyTo` and `References`, and a sender sends them as the mail's own headers.
 - **The outbox is the delivery record**: `Queued`, then `Sent` (when, through which sender, the carrier's id) or
@@ -44,7 +44,7 @@ app.Mail = new MailSetup {
 
 ## Senders
 
-A sender is anything implementing `IMailSender` — `Key`, `IsReady()`, and `SendMail(message, idempotencyKey)` — so the
+A sender is anything implementing `IMailSender` — `Key`, `IsReady()`, and `IMailSender.SendMail(message, idempotencyKey)` — so the
 app changes carrier by changing one setting, and nothing that sends changes with it.
 
 - **[Osysharp.Mail.Resend](https://osyrin.com/templates/kits/mail-resend/)** — Resend, the transactional provider.
@@ -105,7 +105,7 @@ void gmail_html_keeps_the_reply_and_quotes_the_gmail_quote() {
   var mail = Received(
     "Thanks, that fixed it!\n\nOn Thu, Oct 1, 2026 at 9:30 AM Acme Support <support@acme.test> wrote:\n\n> Please try restarting the export.",
     """<div dir="ltr">Thanks, that fixed it!<br></div><br><div class="gmail_quote gmail_quote_container"><div dir="ltr" class="gmail_attr">On Thu, Oct 1, 2026 at 9:30 AM Acme Support &lt;<a href="mailto:support@acme.test">support@acme.test</a>&gt; wrote:<br></div><blockquote class="gmail_quote" style="margin:0px 0px 0px 0.8ex;border-left:1px solid rgb(204,204,204);padding-left:1ex"><div>Please try restarting the export.</div></blockquote></div>""");
-  var split = SplitReply(mail.Text, mail.Html);
+  var split = ReplySplit.OfMessage(mail.Text, mail.Html);
   Assert.True(split.Sure);
   Assert.Equal("Thanks, that fixed it!", split.New);
   Assert.Contains("Please try restarting the export.", split.Quoted);

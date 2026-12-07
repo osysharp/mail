@@ -1,0 +1,30 @@
+# restructure.map — written by `osy restructure --apply`: old key -> new key, one line per moved declaration.
+# Read by the deploy and by repository checks that key by name. Keep it until the deployed move has passed them.
+Osysharp.Mail.AddressPart -> Osysharp.Mail.Mailboxes.AddressOf
+Osysharp.Mail.Addresses -> Osysharp.Mail.Mailboxes.AddressesIn
+Osysharp.Mail.BeforeQuoteMarkup -> Osysharp.Mail.ReplySplit.BeforeQuoteMarkup
+Osysharp.Mail.Decided -> Osysharp.Mail.ReplySplit.Decided
+Osysharp.Mail.EraseMailTo -> Osysharp.Mail.OutgoingMail.EraseTo
+Osysharp.Mail.ForgetSent -> Osysharp.Mail.OutgoingMail.ForgetSent
+Osysharp.Mail.ForgetSentMail -> Osysharp.Mail.OutgoingMail.Forget
+Osysharp.Mail.IsAddress -> Osysharp.Mail.OutgoingMail.IsAddress
+Osysharp.Mail.IsAttribution -> Osysharp.Mail.ReplySplit.IsAttribution
+Osysharp.Mail.IsOriginalMessageMark -> Osysharp.Mail.ReplySplit.IsOriginalMessageMark
+Osysharp.Mail.IsOutlookHeaderBlock -> Osysharp.Mail.ReplySplit.IsOutlookHeaderBlock
+Osysharp.Mail.IsSignatureMark -> Osysharp.Mail.ReplySplit.IsSignatureMark
+Osysharp.Mail.MailboxAt -> Osysharp.Mail.Mailboxes.WithAddress
+Osysharp.Mail.MessageOf -> Osysharp.Mail.OutgoingMail.ToMessage
+Osysharp.Mail.NewMessageId -> Osysharp.Mail.OutgoingMail.NewMessageId
+Osysharp.Mail.ParseMail -> Osysharp.Mail.MailMessage.Parse
+Osysharp.Mail.PlainTextOf -> Osysharp.Mail.ReplySplit.PlainTextOf
+Osysharp.Mail.RawOf -> Osysharp.Mail.MailMessage.BytesOf
+Osysharp.Mail.RecordMailDelivery -> Osysharp.Mail.OutgoingMail.RecordDelivery
+Osysharp.Mail.ReplyTo -> Osysharp.Mail.OutgoingMail.Reply
+Osysharp.Mail.RetryWaitOf -> Osysharp.Mail.OutgoingMail.RetryWait
+Osysharp.Mail.SendMail -> Osysharp.Mail.OutgoingMail.Send
+Osysharp.Mail.SendRendered -> Osysharp.Mail.OutgoingMail.SendRendered
+Osysharp.Mail.SplitReply -> Osysharp.Mail.ReplySplit.OfMessage
+Osysharp.Mail.SplitText -> Osysharp.Mail.ReplySplit.OfText
+Osysharp.Mail.UndeliveredSentence -> Osysharp.Mail.OutgoingMail.UndeliveredSentence
+Osysharp.Mail.UndeliveredTo -> Osysharp.Mail.OutgoingMail.UndeliveredTo
+Osysharp.Mail.WithoutTrailingAttribution -> Osysharp.Mail.ReplySplit.WithoutTrailingAttribution

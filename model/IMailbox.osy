@@ -1,0 +1,70 @@
+namespace Osysharp.Mail;
+
+/// A MAILBOX the app reads, and sends as — a Google Workspace / Gmail inbox, a Microsoft 365 one, or any IMAP account.
+/// The app is not a mail server: the mail arrives where it always did, and the app watches that inbox, the way a person
+/// does. Name one in `app.Mail.Mailboxes`; with `Osysharp.Mail.Receiving` the app asks it for new mail every minute and
+/// keeps what it hands over.
+///
+/// ⚑ ONE CONNECTED MAILBOX READS AND SENDS. A message whose `From` is this mailbox's address goes out THROUGH it — so a
+///   reply to a customer leaves from `support@acme.com`, threaded, and sits in that mailbox's Sent folder like any reply
+///   a person wrote there.
+///
+/// ⚑ GROWS BY DEFAULTED MEMBERS: a member added later carries a body, so a mailbox written against this
+///   version keeps compiling.
+public interface IMailbox {
+  /// Short and stable — "gmail", "microsoft365", "imap". Recorded on what it received.
+  string Key { get; }
+  /// The address this mailbox IS — "support@acme.com".
+  string Address { get; }
+  /// Whether it can be read right now — its credentials are set.
+  bool IsReady();
+  /// Why it is not ready, in a sentence the person connecting it can act on.
+  string NotReadyReason() => $"The mailbox '{Address}' is not ready — its credentials are not set.";
+  /// The mail that arrived after `cursor`, oldest first, at most `max` of it, and the cursor to ask from next. An EMPTY
+  /// cursor means START NOW: answer no mail, only the cursor of this moment — a mailbox connected today does not
+  /// import its history. Throw `ExternalServiceException` when the provider cannot be reached; it is asked again.
+  MailboxPage Fetch(string cursor, int max);
+  /// Send one message AS this mailbox. It carries its Message-ID and threading headers already; send them as they are.
+  /// Answer the provider's own id for it. `idempotencyKey` is stable per message.
+  [Effects(Effect.Sends)]
+  string SendMail(MailMessage message, string idempotencyKey);
+
+  // ── push (0.6.0) — every member DEFAULTED, so a mailbox written before it is simply polled ────────────
+
+  /// Whether this mailbox can TELL the app that mail arrived, rather than being asked. A mailbox that can is watched
+  /// by push with a slow safety-net poll; one that cannot is polled every `PollEvery()`.
+  bool CanPush() => false;
+
+  /// Ask the provider to notify `notifyUrl` when mail arrives — Gmail's `users.watch`, a Graph subscription. `secret`
+  /// is a fresh random value the provider echoes on every notification (Graph's `clientState`); a provider that
+  /// proves itself another way may ignore it. Answer what the provider set up, and until when.
+  /// Throw `ExternalServiceException` when the provider refuses — the watch says why and keeps polling.
+  MailboxSubscription Subscribe(string notifyUrl, string secret) {
+    throw new ValidationException($"The mailbox '{Address}' cannot push; it is polled.");
+  }
+
+  /// Keep a subscription alive past its expiry — by default, subscribe again (Gmail's `watch` is renewed that way).
+  MailboxSubscription Renew(MailboxSubscription current, string notifyUrl, string secret) => Subscribe(notifyUrl, secret);
+
+  /// Cancel a subscription — the mailbox is no longer watched. A provider that lets one simply lapse does nothing.
+  void Unsubscribe(MailboxSubscription current) { }
+
+  /// Read one PUSHED request (its body as it arrived) into what it says: which mailbox changed, or which subscription
+  /// needs attention. Verify the sender here — a request that does not prove itself throws, and is refused.
+  /// `notifyUrl` is the address the provider was told to call (an OIDC token's audience). A notice carries no mail.
+  List<MailboxNotice> ReadPush(string body, string notifyUrl) => [];
+
+  /// How often to ASK when nothing is pushed: every minute by default. The plan's minimum interval raises it (a free
+  /// app: every 15 minutes).
+  TimeSpan PollEvery() => TimeSpan.FromMinutes(1);
+
+  /// How often to ask anyway while pushes are arriving — the safety net that catches a notification the provider
+  /// dropped, so a mail is late at worst and never lost.
+  TimeSpan SafetyNetEvery() => TimeSpan.FromMinutes(30);
+
+  /// How an admin CONNECTS this mailbox from a page, when it is connected that way: the app's OAuth
+  /// client to consent with and the app secret the grant is kept in — what the page hands to
+  /// `Security.OAuthConnectUrl(client, secret, returnTo, address)`. Empty `Client`: it is not connected from a page
+  /// (an IMAP app password, an app registration's client secret).
+  MailboxConnection Connection() => new MailboxConnection();
+}

@@ -1,0 +1,6 @@
+namespace Osysharp.Mail;
+
+/// Who puts the app's mail in the outbox besides the sign-in flow: nobody, until the app says so — or a kit that uses
+/// this one, for its own actor alone (`policy SendsAppMail += user == Actor.Of<InvitationRun>();`). It lets a message be
+/// WRITTEN, and nothing more: the outbox is still read by the sign-in flow alone (and whoever the app grants it).
+[Extensible] virtual policy SendsAppMail => false;

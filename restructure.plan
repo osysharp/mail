@@ -1,0 +1,369 @@
+# restructure.plan — Osysharp.Mail
+# Written by `osy restructure --plan`. It changes no source: review it in a diff, then choose
+#   a home: add `pin <Name> -> <Type>` under "pins";
+#   a name: edit the third column of its line in the rename list;
+#   a class or an actor stays a type where it is: add `keep <Name>` under "pins";
+#   a narrower member: add `private <Name>` or `internal <Name>` under "pins" (the tool never narrows by itself).
+# Run `osy restructure --plan` again: it keeps your lines and checks each one.
+# `osy restructure --apply` moves exactly the rows below, and refuses a plan the code no longer gives.
+#
+# folder: the whole package
+# 49 declarations: 29 given a home (5 as instance members, 1 beside their type), 0 tied, 6 with no home, 14 stay.
+# names: 14 renamed, 0 need a name, 14 keep theirs.
+
+## dependents — 74 projects use the package: read for what they name, rewritten by --apply, checked and tested with it
+../../Apps/docket                             app
+../../Apps/grounds-and-grapes                 app
+../../Apps/harbour                            app
+../../Docs/OsySharp/design/admin-ui/sketches  app
+../../admin                                   app
+../../demo/auth-demo                          app
+../../demo/policy-sign-in                     app
+../../demo/release-canary                     app
+../../demo/settings-area                      app
+../../demo/wf-signup-invite                   app
+../class-bookings/tests                       app
+../conversations-mail                         package
+../conversations-mail/tests                   app
+../guardianship                               package
+../guardianship/tests                         app
+../human-requests-processes/tests             app
+../incident-reports-guardianship/tests        app
+../incident-reports/tests                     app
+../invitations                                package
+../invitations/tests                          app
+../mail-gmail                                 package
+../mail-gmail/tests                           app
+../mail-imap                                  package
+../mail-imap/tests                            app
+../mail-microsoft365                          package
+../mail-microsoft365/tests                    app
+../mail-receiving                             package
+../mail-receiving/tests                       app
+../mail-resend                                package
+../mail-resend/tests                          app
+../memberships/tests                          app
+../notifications                              package
+../notifications/tests                        app
+../offer-sales-memberships/tests              app
+../offer-sales-prepaid-credits/tests          app
+../offer-sales/tests                          app
+../organizations                              package
+../organizations/tests                        app
+../prepaid-credits/tests                      app
+../privacy                                    package
+../privacy-agents-human-requests/tests        app
+../privacy-agents/tests                       app
+../privacy-assignments/tests                  app
+../privacy-class-bookings/tests               app
+../privacy-conversations/tests                app
+../privacy-guardianship/tests                 app
+../privacy-human-requests/tests               app
+../privacy-incident-reports/tests             app
+../privacy-knowledge-base/tests               app
+../privacy-llm/tests                          app
+../privacy-mail-receiving                     package
+../privacy-mail-receiving/tests               app
+../privacy-memberships/tests                  app
+../privacy-notifications/tests                app
+../privacy-offer-sales/tests                  app
+../privacy-prepaid-credits/tests              app
+../privacy-qualifications/tests               app
+../privacy-satisfaction-surveys/tests         app
+../privacy-shift-scheduling/tests             app
+../privacy-sms/tests                          app
+../privacy-user-accounts/tests                app
+../privacy-work-repositories/tests            app
+../privacy/tests                              app
+../qualifications/tests                       app
+../satisfaction-surveys                       package
+../satisfaction-surveys/tests                 app
+../shift-scheduling-qualifications/tests      app
+../shift-scheduling/tests                     app
+../shop/tests                                 app
+../user-accounts                              package
+../user-accounts/tests                        app
+../user-management                            package
+../user-management/tests                      app
+../work-queues-notifications/tests            app
+
+## docs — 22 pages read, 112 osy samples: rewritten by --apply through the same map; a part of a sample that does not parse is left as it is
+../../Docs/reference/agent/privacy.md
+../../Docs/reference/project/contracts.md
+../../Docs/reference/security/accounts-kit.md
+../../Docs/reference/security/declared-personal-data.md
+../../Docs/reference/security/except-via.md
+../../Docs/reference/security/guardianship-kit.md
+../../Docs/reference/security/invitations-kit.md
+../../Docs/reference/security/legal-holds.md
+../../Docs/reference/security/passkeys.md
+../../Docs/reference/security/people-kit.md
+../../Docs/reference/security/privacy-kit.md
+../../Docs/reference/security/provider-icon.md
+../../Docs/reference/security/roles-held-in.md
+../../Docs/reference/ui/conversations-kit.md
+../../Docs/reference/ui/feedback-kit.md
+../../Docs/reference/ui/mail-kit.md
+../../Docs/reference/ui/mail-receiving-kit.md
+../../Docs/reference/ui/mail-receiving-push.md
+../../Docs/reference/ui/notifications-kit.md
+../../Docs/reference/ui/notifications-web-push.md
+../../Docs/reference/workflow/inbox-notifications-kit.md
+README.md
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/privacy.md:37
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/privacy.md:43
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/privacy.md:47
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/privacy.md:51
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/privacy.md:59
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/accounts-kit.md:67
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/accounts-kit.md:72
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/accounts-kit.md:265
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/accounts-kit.md:383
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/accounts-kit.md:414
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/accounts-kit.md:465
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/accounts-kit.md:526
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/accounts-kit.md:543
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/declared-personal-data.md:37
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/declared-personal-data.md:39
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/declared-personal-data.md:42
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/except-via.md:40
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/except-via.md:184
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/except-via.md:288
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/guardianship-kit.md:41
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/guardianship-kit.md:50
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/invitations-kit.md:35
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/invitations-kit.md:56
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/legal-holds.md:34
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/legal-holds.md:41
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/legal-holds.md:44
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/passkeys.md:32
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/people-kit.md:49
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/people-kit.md:261
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/people-kit.md:293
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/people-kit.md:408
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/privacy-kit.md:38
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/privacy-kit.md:51
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/privacy-kit.md:57
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/privacy-kit.md:70
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/provider-icon.md:77
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/roles-held-in.md:102
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/conversations-kit.md:63
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/conversations-kit.md:65
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/conversations-kit.md:68
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/conversations-kit.md:295
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/conversations-kit.md:393
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/feedback-kit.md:45
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/feedback-kit.md:48
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/feedback-kit.md:53
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/feedback-kit.md:55
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/feedback-kit.md:63
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/feedback-kit.md:66
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-kit.md:37
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-kit.md:39
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-kit.md:43
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-kit.md:106
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-kit.md:133
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-receiving-kit.md:45
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-receiving-kit.md:51
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-receiving-kit.md:56
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-receiving-push.md:29
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-receiving-push.md:41
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-receiving-push.md:53
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/notifications-kit.md:46
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/notifications-kit.md:49
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/notifications-kit.md:61
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/notifications-kit.md:67
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/notifications-web-push.md:31
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/notifications-web-push.md:65
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/notifications-web-push.md:71
+# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/inbox-notifications-kit.md:39
+# left untouched, does not parse as Osy#: README.md:15
+
+## prose that may name a moved declaration — bare words, not rewritten: read each, and rewrite the ones that mean it
+# ../../Apps/docket/model/model.osy:56: Decided
+# ../../Apps/grounds-and-grapes/locales/ar.Osysharp.Mail.osy:25: ReplyTo
+# ../../Apps/grounds-and-grapes/locales/ar.Osysharp.Mail.osy:26: ReplyTo
+# ../../Apps/grounds-and-grapes/locales/sv.Osysharp.Mail.osy:35: ReplyTo
+# ../../Apps/grounds-and-grapes/locales/sv.Osysharp.Mail.osy:36: ReplyTo
+# ../../Apps/harbour/locales/ar.Osysharp.Mail.osy:38: ReplyTo
+# ../../Apps/harbour/locales/ar.Osysharp.Mail.osy:39: ReplyTo
+# ../../Apps/harbour/locales/sv.Osysharp.Mail.osy:38: ReplyTo
+# ../../Apps/harbour/locales/sv.Osysharp.Mail.osy:39: ReplyTo
+# ../../Apps/harbour/model/Feedback/OutgoingMail.osy:13: SendMail
+# ../../Apps/harbour/model/Feedback/OutgoingMailFile.osy:13: SendMail
+# ../../Docs/reference/ui/conversations-kit.md:35: EraseMailTo
+# ../../Docs/reference/ui/mail-kit.md:11: SendMail
+# ../../Docs/reference/ui/mail-kit.md:11: SendRendered
+# ../../Docs/reference/ui/mail-kit.md:13: ReplyTo
+# ../../Docs/reference/ui/mail-kit.md:14: SplitReply
+# ../../Docs/reference/ui/mail-kit.md:15: MailboxAt
+# ../../Docs/reference/ui/mail-kit.md:15: ParseMail
+# ../../Docs/reference/ui/mail-kit.md:15: RawOf
+# ../../admin/model/infra/app-logs.osy:155: Decided
+# ../../admin/model/infra/app-policy-reads.osy:1363: Decided
+# ../../admin/model/infra/deploy-checks.osy:26: Decided
+# ../../admin/tests/jurisdiction-ui.test.osy:77: Decided
+# ../../admin/tests/release-canary.test.osy:197: Decided
+# ../conversations-mail/model/MailConversationChannel.osy:24: Addresses
+# ../privacy-mail-receiving/tests/model/setup.osy:12: Addresses
+# ../privacy-sms/tests/model/setup.osy:12: Addresses
+# ../privacy-user-accounts/tests/model/app.osy:26: Addresses
+
+## homes — name, kind, home, as; why; how many references name it
+AddressPart                 function  -> Mailboxes           static              # pinned · 3 references in 2 files
+Addresses                   function  -> Mailboxes           static              # pinned · 12 references in 4 files
+BeforeQuoteMarkup           function  -> ReplySplit          static              # pinned · 1 reference in 1 file
+Decided                     function  -> ReplySplit          static              # pinned · 2 references in 1 file
+EraseMailTo                 function  -> OutgoingMail        static              # names it most · 5 references in 4 files
+ForgetSent                  function  -> OutgoingMail        instance (m)        # first parameter · 2 references in 1 file
+ForgetSentMail              function  -> OutgoingMail        static              # names it most · 2 references in 2 files
+IsAddress                   function  -> OutgoingMail        static              # its users · 3 references in 1 file
+IsAttribution               function  -> ReplySplit          static              # pinned · 7 references in 1 file
+IsOriginalMessageMark       function  -> ReplySplit          static              # pinned · 1 reference in 1 file
+IsOutlookHeaderBlock        function  -> ReplySplit          static              # pinned · 1 reference in 1 file
+IsSignatureMark             function  -> ReplySplit          static              # pinned · 1 reference in 1 file
+MailboxAt                   function  -> Mailboxes           static              # pinned · 7 references in 2 files
+MessageOf                   function  -> OutgoingMail        instance (row)      # first parameter · 2 references in 1 file
+NewMessageId                function  -> OutgoingMail        static              # its users · 1 reference in 1 file
+ParseMail                   function  -> MailMessage         static              # pinned · 10 references in 8 files
+PlainTextOf                 function  -> ReplySplit          static              # pinned · 4 references in 1 file
+RawOf                       function  -> MailMessage         static              # pinned · 6 references in 6 files
+RecordMailDelivery          function  -> OutgoingMail        static              # names it most · used by [On] MailDeliveryReported
+ReplyTo                     function  -> OutgoingMail        instance (original) # first parameter · 2 references in 2 files
+RetryWaitOf                 function  -> OutgoingMail        instance (m)        # first parameter · 1 reference in 1 file
+SendMail                    function  -> OutgoingMail        static              # returns its type · 38 references in 28 files
+SendRendered                function  -> OutgoingMail        static              # returns its type · 29 references in 21 files
+SplitReply                  function  -> ReplySplit          static              # pinned · 7 references in 2 files
+SplitText                   function  -> ReplySplit          static              # pinned · 11 references in 2 files
+UndeliveredSentence         function  -> OutgoingMail        instance (m)        # first parameter · 2 references in 2 files
+UndeliveredTo               function  -> OutgoingMail        static              # returns its type · 3 references in 2 files
+WithoutTrailingAttribution  function  -> ReplySplit          static              # pinned · 1 reference in 1 file
+
+## beside — a workflow stays its own type, in its tracked entity's file
+OutgoingMailDelivery        workflow  -> OutgoingMail        # it tracks OutgoingMail; a workflow stays its own type
+
+## files — each goes to a file of its own, named after it, beside the one it leaves (the layout: a file is about one thing)
+MailAttachment              class     -> model/MailAttachment.osy # from model/Contract.osy
+MailMessage                 class     -> model/MailMessage.osy   # from model/Contract.osy
+IMailSender                 interface -> model/IMailSender.osy   # from model/Contract.osy
+IMailbox                    interface -> model/IMailbox.osy      # from model/Contract.osy
+MailboxConnection           class     -> model/MailboxConnection.osy # from model/Contract.osy
+MailboxSubscription         class     -> model/MailboxSubscription.osy # from model/Contract.osy
+MailboxNotice               class     -> model/MailboxNotice.osy # from model/Contract.osy
+MailboxPage                 class     -> model/MailboxPage.osy   # from model/Contract.osy
+MailboxItem                 class     -> model/MailboxItem.osy   # from model/Contract.osy
+IMailReceiver               interface -> model/IMailReceiver.osy # from model/Contract.osy
+MailReceipt                 class     -> model/MailReceipt.osy   # from model/Contract.osy
+MailSetup                   class     -> model/MailSetup.osy     # from model/Contract.osy
+MailStatus                  enum      -> model/MailStatus.osy    # from model/Outbox.osy
+MailDelivery                enum      -> model/MailDelivery.osy  # from model/Outbox.osy
+OutgoingMail                entity    -> model/OutgoingMail.osy  # from model/Outbox.osy
+SendsAppMail                policy    -> model/SendsAppMail.osy  # from model/Outbox.osy
+OutgoingMailFile            entity    -> model/OutgoingMailFile.osy # from model/Outbox.osy
+MailDeliveryReported        class     -> model/MailDeliveryReported.osy # from model/Outbox.osy
+OutgoingMailDelivery        workflow  -> model/OutgoingMail.osy  # from model/Outbox.osy
+ReplySplit                  class     -> model/ReplySplit.osy    # from model/Replies.osy
+
+## stays
+IMailReceiver               interface # an interface stays its own type
+IMailSender                 interface # an interface stays its own type
+IMailbox                    interface # an interface stays its own type
+MailAttachment              class     # kept a type of its own: your `keep` line
+MailDelivery                enum      # an enum keeps its name and place (it may type a stored field)
+MailDeliveryReported        class     # its full name is a stored key — every event raised keeps `Osysharp.Mail.MailDeliveryReported`, and its webhook name is made from it — and no migration line renames one
+MailMessage                 class     # a class the plan gives members stays its own type
+MailSetup                   class     # its full name is a stored key — `Osysharp.Mail.MailSetup.<Field>` keys the organization's policy rules and their exceptions — and no migration line renames one
+MailStatus                  enum      # an enum keeps its name and place (it may type a stored field)
+Mailboxes                   class     # a class with behaviour stays its own type
+OutgoingMail                entity    # a type of its own
+OutgoingMailFile            entity    # a type of its own
+ReplySplit                  class     # a class the plan gives members stays its own type
+SendsAppMail                policy    # a virtual or supplied policy is answered by its top-level name; it stays (design §2.3)
+
+## ties — nothing is guessed: each stays where it is until you pin it
+
+## no home — nothing ties it to one of the folder's types; it stays
+MailReceipt                 class     # 7 references in 7 files
+MailboxConnection           class     # 4 references in 2 files
+MailboxItem                 class     # 8 references in 8 files
+MailboxNotice               class     # 8 references in 4 files
+MailboxPage                 class     # 22 references in 9 files
+MailboxSubscription         class     # 22 references in 5 files
+
+## could be instance — its first parameter is its home, but it is published by name, a saga undo calls it, it has overloads, a caller passes null or it is [JudgedFor] a parameter, so it stays static
+
+## could be private — every reference is inside its home; the tool never narrows, a reviewer may (`private <Name>` under "pins")
+BeforeQuoteMarkup
+Decided
+ForgetSent
+IsAddress
+IsAttribution
+IsOriginalMessageMark
+IsOutlookHeaderBlock
+IsSignatureMark
+MessageOf
+NewMessageId
+PlainTextOf
+RetryWaitOf
+WithoutTrailingAttribution
+
+## internal components — public, and drawn only by the package's own components: --apply writes `internal component` (a public component is the package's surface; draw it from an app, or name it in the package's docs, to keep it public)
+
+## areas — an area's static partial class, a new home: `class <Class> -> <folder>/`; pin to `<Class>`, or to a part `<Class>.<Part>`
+# suggested — top-level declarations with no home that share a subject; to make one an area, write its line without
+# the `#` and pin its declarations (nothing moves until you do):
+# class Mailbox -> model/Mailboxing/        # MailboxConnection, MailboxItem, MailboxNotice, MailboxPage, MailboxSubscription share "Mailbox", and no type fits them
+
+## pins
+pin AddressPart -> Mailboxes
+pin Addresses -> Mailboxes
+pin BeforeQuoteMarkup -> ReplySplit
+pin Decided -> ReplySplit
+pin IsAttribution -> ReplySplit
+pin IsOriginalMessageMark -> ReplySplit
+pin IsOutlookHeaderBlock -> ReplySplit
+pin IsSignatureMark -> ReplySplit
+pin MailboxAt -> Mailboxes
+pin ParseMail -> MailMessage
+pin PlainTextOf -> ReplySplit
+pin RawOf -> MailMessage
+pin SplitReply -> ReplySplit
+pin SplitText -> ReplySplit
+pin WithoutTrailingAttribution -> ReplySplit
+keep MailAttachment
+internal ForgetSent
+internal IsAddress
+internal MessageOf
+internal NewMessageId
+internal PlainTextOf
+internal RetryWaitOf
+
+## rename list — old name, the tool's proposal, the name it gets. Edit the third column to choose another.
+AddressPart                 Mailboxes.AddressPart                  Mailboxes.AddressOf                    # yours
+Addresses                   Mailboxes.Addresses                    Mailboxes.AddressesIn                  # yours
+BeforeQuoteMarkup           ReplySplit.BeforeQuoteMarkup           ReplySplit.BeforeQuoteMarkup
+Decided                     ReplySplit.Decided                     ReplySplit.Decided
+EraseMailTo                 OutgoingMail.EraseMailTo               OutgoingMail.EraseTo                   # yours
+ForgetSent                  m.ForgetSent                           m.ForgetSent
+ForgetSentMail              OutgoingMail.ForgetSentMail            OutgoingMail.Forget                    # yours
+IsAddress                   OutgoingMail.IsAddress                 OutgoingMail.IsAddress
+IsAttribution               ReplySplit.IsAttribution               ReplySplit.IsAttribution
+IsOriginalMessageMark       ReplySplit.IsOriginalMessageMark       ReplySplit.IsOriginalMessageMark
+IsOutlookHeaderBlock        ReplySplit.IsOutlookHeaderBlock        ReplySplit.IsOutlookHeaderBlock
+IsSignatureMark             ReplySplit.IsSignatureMark             ReplySplit.IsSignatureMark
+MailboxAt                   Mailboxes.MailboxAt                    Mailboxes.WithAddress                  # yours
+MessageOf                   row.MessageOf                          row.ToMessage                          # yours
+NewMessageId                OutgoingMail.NewMessageId              OutgoingMail.NewMessageId
+ParseMail                   MailMessage.ParseMail                  MailMessage.Parse                      # yours
+PlainTextOf                 ReplySplit.PlainTextOf                 ReplySplit.PlainTextOf
+RawOf                       MailMessage.RawOf                      MailMessage.BytesOf                    # yours
+RecordMailDelivery          OutgoingMail.RecordMailDelivery        OutgoingMail.RecordDelivery            # yours
+ReplyTo                     original.ReplyTo                       original.Reply                         # yours
+RetryWaitOf                 m.RetryWaitOf                          m.RetryWait                            # yours
+SendMail                    OutgoingMail.SendMail                  OutgoingMail.Send                      # yours
+SendRendered                OutgoingMail.SendRendered              OutgoingMail.SendRendered
+SplitReply                  ReplySplit.SplitReply                  ReplySplit.OfMessage                   # needs a name: one word (candidate `Reply`); yours
+SplitText                   ReplySplit.SplitText                   ReplySplit.OfText                      # needs a name: one word (candidate `Text`); yours
+UndeliveredSentence         m.UndeliveredSentence                  m.UndeliveredSentence
+UndeliveredTo               OutgoingMail.UndeliveredTo             OutgoingMail.UndeliveredTo
+WithoutTrailingAttribution  ReplySplit.WithoutTrailingAttribution  ReplySplit.WithoutTrailingAttribution

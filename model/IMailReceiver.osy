@@ -1,0 +1,11 @@
+namespace Osysharp.Mail;
+
+/// What the app does with each mail a watched mailbox received — `app.Mail.Receiver`. Watching is
+/// `Osysharp.Mail.Receiving`'s: it keeps each mail, then hands it here once, after the commit that kept it, in a unit of
+/// work of its own; a throw undoes what this did and it is tried again a few minutes later, for a day.
+/// `Osysharp.Conversations.Mail` ships one that files each mail into its conversation.
+public interface IMailReceiver {
+  /// An ENTRY of outside input: a raise the receiver makes for the mail, with no person behind it, is asked at a door as
+  /// the mail hand-off, which passes it; what that raise drives is asked as nobody known.
+  [Entry(Outside)] void Received(MailMessage mail, MailReceipt receipt);
+}

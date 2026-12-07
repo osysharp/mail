@@ -1,0 +1,11 @@
+namespace Osysharp.Mail;
+
+/// What a pushed request said. `Address`: this mailbox changed (Gmail). `Subscription`: this subscription has news
+/// (Graph) — `ClientState` is the secret it echoed, and `Lifecycle` is set when the news is about the subscription
+/// itself ("reauthorizationRequired", "subscriptionRemoved", "missed") rather than about mail.
+public class MailboxNotice {
+  public string Address = "";
+  public string Subscription = "";
+  public string ClientState = "";
+  public string Lifecycle = "";
+}

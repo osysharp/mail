@@ -1,0 +1,53 @@
+namespace Osysharp.Mail;
+
+/// One mail message — the shape a SENT message is written in, and the shape a RECEIVED one is read in, so a
+/// conversation is one kind of thing whichever direction each message went.
+///
+/// ⚑ THREADING IS FIRST-CLASS. `MessageId` is the message's own RFC 5322 id — the outbox mints one before it leaves, so
+///   the app knows it at once — and `InReplyTo` / `References` are the ids of what it answers. A reply that carries them
+///   lands in the reader's conversation; one that does not starts a new one.
+public class MailMessage {
+  /// The sender — "Acme <support@acme.com>". Empty: the app's `app.Mail.From`.
+  public string From = "";
+  /// Forget the message once it is SENT: the outbox keeps that a message went — when, through what, the carrier's id —
+  /// and nothing of who it went to or what it said. For a message whose copy must not outlive its delivery: the answer
+  /// to a person whose data was just erased (Osysharp.Privacy), which is written after the erasure ran. A message that
+  /// could not be sent keeps everything, so it can still be sent. (0.7.0)
+  public bool ForgetOnceSent = false;
+  public List<string> To = [];
+  public List<string> Cc = [];
+  public List<string> Bcc = [];
+  /// Where a reply goes, when that is not the sender.
+  public List<string> ReplyTo = [];
+  public string Subject = "";
+  /// The plain-text body. At least one of `Text` and `Html`.
+  public string? Text;
+  public string? Html;
+  public List<MailAttachment> Attachments = [];
+  /// Headers of the mail itself — `List-Unsubscribe` and the like. The threading headers are the fields below, not
+  /// entries here.
+  public Dictionary<string, string> Headers = new Dictionary<string, string>();
+  /// `<…@…>` — this message's id.
+  public string MessageId = "";
+  /// The id of the message this one answers, or "".
+  public string InReplyTo = "";
+  /// The ids of the conversation so far, oldest first.
+  public List<string> References = [];
+  /// For a delivery FAILURE report (a bounce, RFC 3464): the Message-IDs of the mails it says could not be delivered —
+  /// what a receiver reads from the report's own returned part (`message/rfc822`, or `text/rfc822-headers`), which is
+  /// the one place a bounce reliably names them; many carry no `In-Reply-To` at all. Empty on any other mail. Added
+  /// in 0.3.0 as a field with a default, so nothing written before it changes.
+  public List<string> FailedMessageIds = [];
+  /// When it was written, by its own `Date` header (UTC); null when it carries none. Added in 0.5.0, with a default.
+  public DateTime? Date = null;
+
+  /// A received message's bytes as a `MailMessage` — the whole of what `Mime.Parse` reads, in the contract's own shape.
+  public static MailMessage Parse(byte[] raw) {
+    return JsonSerializer.Deserialize<MailMessage>(Mime.Parse(raw));
+  }
+
+  /// A `MailMessage` as the RFC 5322 bytes a mailbox sends.
+  public static byte[] BytesOf(MailMessage message) {
+    return Mime.Build(JsonSerializer.Serialize(message));
+  }
+}

@@ -1,0 +1,14 @@
+namespace Osysharp.Mail;
+
+/// What the carrier said became of a message after it took it — reported later, by the carrier's webhook
+/// (`MailDeliveryReported`). A message nobody reported on has none.
+// ⚠ Appended, never inserted: an enum is stored by position.
+public enum MailDelivery {
+  [Label("Delivered")] Delivered,
+  /// The receiving server refused it — no such mailbox, no such domain, a full inbox.
+  [Label("Bounced")] Bounced,
+  /// The recipient marked it as spam.
+  [Label("Marked as spam")] Complained,
+  /// The carrier would not send it at all, because mail to the address bounced or was marked as spam before.
+  [Label("Suppressed by the carrier")] Suppressed,
+}

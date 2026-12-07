@@ -4,7 +4,7 @@ app MailKitTests {
   model "model/**/*.osy";
   tests "**/*.test.osy";
   use Osysharp.Identity@0;
-  use Osysharp.Mail@0;
+  use Osysharp.Mail@1;
   use Osysharp.Workflow;
 }
 

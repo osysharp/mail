@@ -56,22 +56,22 @@ public class RecordingSender : IMailSender {
 
 /// An agent's reply to a customer.
 OutgoingMail Notify(string to, string subject, string text, string? key = null) {
-  return SendMail(new MailMessage { To = [to], Subject = subject, Text = text }, key);
+  return Osysharp.Mail.OutgoingMail.Send(new MailMessage { To = [to], Subject = subject, Text = text }, key);
 }
 
 OutgoingMail NotifyWithFile(string to) {
-  return SendMail(new MailMessage {
+  return Osysharp.Mail.OutgoingMail.Send(new MailMessage {
     To = [to], Subject = "Your invoice", Text = "Attached.",
     Attachments = [new MailAttachment { FileName = "invoice.pdf", ContentType = "application/pdf", Content = [1, 2, 3] }],
   });
 }
 
 OutgoingMail Answer(OutgoingMail original, string text) {
-  return SendMail(ReplyTo(original, text));
+  return Osysharp.Mail.OutgoingMail.Send(original.Reply(text));
 }
 
 OutgoingMail NoBody(string to) {
-  return SendMail(new MailMessage { To = [to], Subject = "Nothing" });
+  return Osysharp.Mail.OutgoingMail.Send(new MailMessage { To = [to], Subject = "Nothing" });
 }
 
 // ── a connected mailbox (0.5.0) — mail From it goes out THROUGH it ───────────────────────────────────────────────────
@@ -91,7 +91,7 @@ public class FakeMailbox : IMailbox {
   public bool IsReady() { return Address != ""; }
   public MailboxPage Fetch(string cursor, int max) { return new MailboxPage { Cursor = cursor }; }
   public string SendMail(MailMessage message, string idempotencyKey) {
-    new SentFromMailbox { Subject = message.Subject, MessageId = message.MessageId, Raw = RawOf(message) };
+    new SentFromMailbox { Subject = message.Subject, MessageId = message.MessageId, Raw = MailMessage.BytesOf(message) };
     return "fake-" + idempotencyKey;
   }
 }

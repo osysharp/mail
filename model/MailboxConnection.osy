@@ -1,0 +1,8 @@
+namespace Osysharp.Mail;
+
+/// How a mailbox is connected from a page — see `IMailbox.Connection()`. `Connected`: its grant is already there.
+public class MailboxConnection {
+  public string Client = "";
+  public string Secret = "";
+  public bool Connected = false;
+}

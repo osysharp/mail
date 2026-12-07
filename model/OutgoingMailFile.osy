@@ -1,0 +1,17 @@
+namespace Osysharp.Mail;
+
+using Osysharp.Identity;
+
+/// A file a message carries.
+[Authority(Extensible)]
+public entity OutgoingMailFile {
+  [Required] OutgoingMail Mail;
+  [Required, MaxLength(200)] string FileName;
+  [MaxLength(100)] string ContentType = "";
+  [MaxLength(127)] string ContentId = "";
+  [Required] byte[] Content;
+  security {
+    allow read when IsAuthenticator;
+    allow create when IsAuthenticator || SendsAppMail;
+  }
+}

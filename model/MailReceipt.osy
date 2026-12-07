@@ -1,0 +1,9 @@
+namespace Osysharp.Mail;
+
+/// Where a received mail came from, as plain data — the mailbox, the provider's id, and the kept original (the
+/// `FileAsset` id of the whole message as it arrived, readable exactly where its received-mail row is).
+public class MailReceipt {
+  public string Mailbox = "";
+  public string ProviderId = "";
+  public Guid OriginalId = Guid.Empty;
+}

@@ -1,0 +1,27 @@
+namespace Osysharp.Mail;
+
+/// The mailboxes an app is connected to (`app.Mail.Mailboxes`), and the addresses mail is written to.
+public static class Mailboxes {
+  // ── helpers every mail kit uses ──────────────────────────────────────────────────────────────────────────────────────
+
+  /// The mailbox in `app.Mail.Mailboxes` with this address, or null.
+  public static IMailbox? WithAddress(string address) {
+    var a = address.Trim().ToLower();
+    return App.Setting<MailSetup>().Mailboxes.FirstOrDefault(m => m.Address.Trim().ToLower() == a);
+  }
+
+  /// "Ada <ada@example.com>" → "ada@example.com".
+  public static string AddressOf(string mailbox) {
+    var open = mailbox.LastIndexOf("<");
+    var close = mailbox.LastIndexOf(">");
+    var address = open >= 0 && close > open ? mailbox.Substring(open + 1, close - open - 1) : mailbox;
+    return address.Trim().ToLower();
+  }
+
+  public static List<string> AddressesIn(string? list) {
+    List<string> all = [];
+    if (list == null) { return all; }
+    foreach (var a in list.Split(",")) { if (a.Trim() != "") { all.Add(a.Trim()); } }
+    return all;
+  }
+}

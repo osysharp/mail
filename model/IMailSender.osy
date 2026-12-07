@@ -1,0 +1,21 @@
+namespace Osysharp.Mail;
+
+/// Something that carries mail. Implement it for a provider, or for a mailbox the app sends AS, and name an instance in
+/// `app.Mail`: `app.Mail = new MailSetup { Sender = new ResendSender { ApiKey = Secret.ResendApiKey }, From = "…" };`
+public interface IMailSender {
+  /// Short and stable — "resend", "mailbox". Recorded on each message it sent.
+  string Key { get; }
+  /// Whether it can send right now — its credentials are set. A sender that is not ready leaves mail HELD.
+  bool IsReady();
+  /// Send one message. It carries its `MessageId` and threading headers already; send them as they are. Answer the
+  /// carrier's own id for it (what its support asks for). `idempotencyKey` is stable per message: a retried delivery
+  /// must send once. Throw `ExternalServiceException` on failure — the outbox retries.
+  [Effects(Effect.Sends)]
+  string SendMail(MailMessage message, string idempotencyKey);
+  /// Why it is not ready, in a sentence the person reading the outbox can act on — it is written on each message the
+  /// sender leaves HELD. The default names the sender; a sender that knows WHICH setting is missing should say so.
+  ///
+  /// ⚑ A DEFAULT, added in 0.2.0: a member with a body is one an implementor may omit, so every sender written against
+  ///   0.1.0 compiles unchanged and says this. That is how a contract grows inside a major version.
+  string NotReadyReason() => $"The mail sender '{Key}' is not ready — its credentials are not set.";
+}

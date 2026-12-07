@@ -1,0 +1,11 @@
+namespace Osysharp.Mail;
+
+/// A file that travels with a message. With a `ContentId` it is a picture INSIDE the mail (the HTML shows it as
+/// `<img src="cid:…">`); without one it is an attachment beside it.
+public class MailAttachment {
+  public string FileName = "";
+  public byte[] Content = [];
+  /// The media type — "application/pdf". Empty lets the sender infer it from the name.
+  public string ContentType = "";
+  public string ContentId = "";
+}

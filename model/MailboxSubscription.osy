@@ -1,0 +1,7 @@
+namespace Osysharp.Mail;
+
+/// What `IMailbox.Subscribe` set up with the provider: its id for the subscription, and when it lapses.
+public class MailboxSubscription {
+  public string Id = "";
+  public DateTime ExpiresAt = DateTime.MinValue;
+}

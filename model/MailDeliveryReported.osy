@@ -1,0 +1,14 @@
+namespace Osysharp.Mail;
+
+/// A carrier reported what became of a message it took. Raised by a sender package's webhook once it has PROVEN the
+/// report came from the carrier (Osysharp.Mail.Resend's `ResendSender.DeliveryReported` checks Resend's signature first) —
+/// never from anything a visitor typed, because a forged report would tell a person their mail bounced when it did not.
+[Event("MailDeliveryReported")]
+public sealed class MailDeliveryReported {
+  /// The sender that took it (`IMailSender.Key`) and its id for the message — `OutgoingMail.SentWith` / `ProviderId`.
+  public string SentWith = "";
+  public string ProviderId = "";
+  public MailDelivery Outcome;
+  /// The carrier's words for it ("Permanent General: no such mailbox"), or "".
+  public string Detail = "";
+}

@@ -1,0 +1,8 @@
+namespace Osysharp.Mail;
+
+// ⚠ Appended, never inserted: an enum is stored by position.
+public enum MailStatus {
+  [Label("Waiting")] Queued,
+  [Label("Sent")] Sent,
+  [Label("Not sent — no mail sender")] Held,
+}

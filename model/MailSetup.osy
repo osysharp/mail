@@ -1,0 +1,22 @@
+namespace Osysharp.Mail;
+
+/// How the app's mail goes out — `app.Mail = new MailSetup { … }`.
+[AppSetting("Mail")]
+public class MailSetup {
+  /// The mailboxes the app reads — and sends from: a message `From` one of these goes out through it rather than
+  /// through `Sender`. Each one is READ once `Osysharp.Mail.Receiving`'s `MailboxWatch.Start(address)` has been called for it.
+  public List<IMailbox> Mailboxes = [];
+  /// What each received mail is handed to. None: received mail is KEPT, unhandled, until there is one.
+  public IMailReceiver? Receiver = null;
+  /// What carries it. None: every message is HELD in the outbox — the app works, and nothing is sent.
+  public IMailSender? Sender = null;
+  /// The default sender, for a message that names none — "Acme <noreply@acme.com>", on a domain the sender may send
+  /// from.
+  public string From = "";
+  /// Where replies go by default, when that is not `From`.
+  public string ReplyTo = "";
+  /// The path of the app's PUSH endpoint — where a mailbox that can push is told to send its
+  /// notifications, with the provider's key appended (`/api/rest/v1/mail-push` → `…/mail-push/gmail`). Empty: nothing
+  /// pushes, and every watched mailbox is polled. See `Osysharp.Mail.Receiving`'s `MailboxPush.Receive` for the endpoint.
+  public string PushPath = "";
+}

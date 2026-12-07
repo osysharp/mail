@@ -1,0 +1,8 @@
+namespace Osysharp.Mail;
+
+/// One message as the mailbox holds it: the provider's own id for it, and the whole message, exactly as it arrived
+/// (RFC 5322 — what `Mime.Parse` reads, and what is kept as the original).
+public class MailboxItem {
+  public string ProviderId = "";
+  public byte[] Raw = [];
+}
