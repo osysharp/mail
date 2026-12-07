@@ -5,13 +5,13 @@
 //   contract, every app already using Resend with an account model of its own — the shop's `ShopAccount` — would have
 //   been handed a second principal and refused. Resend's own API is untouched; this is the ten lines that adapt it.
 package Osysharp.Mail.Resend {
-  version     "1.1.0";
-  minPlatform "0.28.0";
+  version     "1.2.0";
+  minPlatform "0.28.1";
   summary     "Resend as a sender for Osysharp.Mail — threading headers and attachments included.";
   layout "Osysharp.Mail.Resend" members;
   model "model/*.osy";
   // 0.11 is the lowest Mail that has what this sender calls (MailDelivery, MailDeliveryReported).
-  use Osysharp.Mail@0.11;
+  use Osysharp.Mail@1;
   // Osysharp.Resend reaches api.resend.com. A package cannot grant that; the APP that uses this kit grants it, beside
   // this kit's own: `use Osysharp.Resend@1 { egress "api.resend.com"; }`.
   use Osysharp.Resend@1;

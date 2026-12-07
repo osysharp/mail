@@ -82,10 +82,10 @@ void a_bounce_resend_reports_is_kept_on_the_message_and_a_forged_one_is_not() {
     var sent = OutgoingMail.Single(m => m.Subject == "Your code");
     Assert.Equal(MailDelivery.Bounced, sent.Delivery);
     Assert.NotNull(sent.DeliveryReportedAt);
-    var undelivered = UndeliveredTo("gone@example.test", DateTime.UtcNow - TimeSpan.FromHours(1));
+    var undelivered = Osysharp.Mail.OutgoingMail.UndeliveredTo("gone@example.test", DateTime.UtcNow - TimeSpan.FromHours(1));
     Assert.NotNull(undelivered);
-    Assert.Equal("Mail to gone@example.test bounced (Permanent General: mailbox does not exist).", UndeliveredSentence(undelivered!));
-    Assert.Null(UndeliveredTo("someone-else@example.test", DateTime.UtcNow - TimeSpan.FromHours(1)));
+    Assert.Equal("Mail to gone@example.test bounced (Permanent General: mailbox does not exist).", undelivered!.UndeliveredSentence());
+    Assert.Null(Osysharp.Mail.OutgoingMail.UndeliveredTo("someone-else@example.test", DateTime.UtcNow - TimeSpan.FromHours(1)));
   }
 }
 

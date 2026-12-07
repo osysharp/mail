@@ -36,7 +36,7 @@ string[] SignedReport(string signingKey, string type, string emailId, string to)
 }
 
 OutgoingMail Notify(string to, string subject) {
-  return SendMail(new MailMessage { To = [to], Subject = subject, Text = "Hello." });
+  return Osysharp.Mail.OutgoingMail.Send(new MailMessage { To = [to], Subject = subject, Text = "Hello." });
 }
 
 /// What reached the wire — one row per HTTP post the stub answered.
@@ -47,5 +47,5 @@ entity WireLog {
 }
 
 OutgoingMail Answer(OutgoingMail original) {
-  return SendMail(ReplyTo(original, "Thanks."));
+  return Osysharp.Mail.OutgoingMail.Send(original.Reply("Thanks."));
 }
