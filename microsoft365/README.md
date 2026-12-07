@@ -5,7 +5,7 @@ with **your own app registration**. Pair it with [`Osysharp.Mail.Receiving`](htt
 
 ```osy
 // app.osy
-use Osysharp.Mail@0;
+use Osysharp.Mail@1;
 use Osysharp.Mail.Receiving@1;
 use Osysharp.Mail.Microsoft365@1 { egress "login.microsoftonline.com"; egress "graph.microsoft.com"; }
 ```
@@ -109,7 +109,7 @@ using Osysharp.Mail.Microsoft365;
 [Test(Inbox)]
 void a_reply_goes_through_sendmail_as_mime_with_its_thread() {
   runas (Ada) {
-    var reply = SendMail(new MailMessage {
+    var reply = Osysharp.Mail.OutgoingMail.Send(new MailMessage {
       From = "Acme Support <support@acme.test>", To = ["cus@example.test"], Subject = "Re: Printer on fire",
       Text = "Unplug it.", InReplyTo = "<one@example.test>", References = ["<one@example.test>"],
     });
@@ -121,7 +121,7 @@ void a_reply_goes_through_sendmail_as_mime_with_its_thread() {
     Assert.Equal(MailStatus.Sent, sent.Status);
     Assert.Equal("microsoft365", sent.SentWith);
     var wire = WireLog.Single(w => w.Url == "https://graph.microsoft.com/v1.0/users/support%40acme.test/sendMail");
-    var mail = ParseMail(Convert.FromBase64String(wire.Body));
+    var mail = MailMessage.Parse(Convert.FromBase64String(wire.Body));
     Assert.Equal("<one@example.test>", mail.InReplyTo);
     Assert.Equal(sent.MessageId, mail.MessageId);
   }

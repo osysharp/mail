@@ -149,7 +149,7 @@ public class Microsoft365Mailbox : IMailbox {
   }
 
   public string SendMail(MailMessage message, string idempotencyKey) {
-    var sent = Http.Post(MailboxRoot() + "/sendMail", Convert.ToBase64String(RawOf(message)), "text/plain", Bearer());
+    var sent = Http.Post(MailboxRoot() + "/sendMail", Convert.ToBase64String(MailMessage.BytesOf(message)), "text/plain", Bearer());
     if (!sent.IsSuccess) {
       throw new ExternalServiceException($"Microsoft 365 did not send the message from '{Address}': it answered {sent.StatusCode}.");
     }
