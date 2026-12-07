@@ -103,7 +103,7 @@ public entity MailboxWatch {
   /// How often to ask: the safety net while this mailbox's push is live, its own polling interval while it is not.
   /// The plan's minimum interval raises either at run time (Osyrin: free apps no more often than every 15 minutes).
   internal TimeSpan PollEveryFor() {
-    var box = MailboxAt(this.Address);
+    var box = Mailboxes.WithAddress(this.Address);
     if (box == null) { return TimeSpan.FromMinutes(30); }
     return this.PushIsLive() ? box.SafetyNetEvery() : box.PollEvery();
   }
@@ -119,7 +119,7 @@ public entity MailboxWatch {
     // A provider that ASKED for a renewal (Graph's reauthorizationRequired) gets one now, whatever its age.
     var asked = this.PushRenewDue;
     this.PushRenewDue = false;
-    var box = MailboxAt(this.Address);
+    var box = Mailboxes.WithAddress(this.Address);
     if (box == null || !box.CanPush()) { this.PushProblem = ""; return; }
     if (!box.IsReady()) { this.PushProblem = box.NotReadyReason(); return; }
     var url = MailboxPush.NotifyUrlFor(box);
@@ -160,7 +160,7 @@ public entity MailboxWatch {
 
   /// Cancel the push subscription of a watch that is stopping — best effort: a lapsed one costs nothing.
   internal void EndPush() {
-    var box = MailboxAt(this.Address);
+    var box = Mailboxes.WithAddress(this.Address);
     if (box != null && this.PushId != null && box.CanPush()) {
       try {
         box.Unsubscribe(new MailboxSubscription { Id = this.PushId!, ExpiresAt = this.PushExpiresAt ?? DateTime.UtcNow });
@@ -205,7 +205,7 @@ public entity MailboxWatch {
   /// cursor where it was and says why on the watch; the next poll tries again. Answers whether a FULL page came back —
   /// there may be more.
   internal bool PollMailbox() {
-    var box = MailboxAt(this.Address);
+    var box = Mailboxes.WithAddress(this.Address);
     this.LastPolledAt = DateTime.UtcNow;
     if (box == null) {
       this.Problem = $"No mailbox in app.Mail.Mailboxes has the address '{this.Address}'.";
@@ -245,9 +245,9 @@ public entity MailboxWatch {
     var from = "";
     var subject = "";
     try {
-      var mail = ParseMail(item.Raw);
+      var mail = MailMessage.Parse(item.Raw);
       messageId = mail.MessageId;
-      from = AddressPart(mail.From);
+      from = Mailboxes.AddressOf(mail.From);
       subject = mail.Subject;
     } catch (Exception e) {
       // A message the parser cannot read is still KEPT — the original is the record — and the receiver is told why.
@@ -274,7 +274,7 @@ public entity MailboxWatch {
   /// the app secret the mailbox names, and the manager comes back to the mailboxes page.
   [Authorize(ManagesMailboxes)]
   public static string ConnectUrl(string address) {
-    var box = MailboxAt(address);
+    var box = Mailboxes.WithAddress(address);
     if (box == null) { throw new ValidationException($"'{address}' is not one of this app's mailboxes."); }
     var c = box.Connection();
     if (c.Client == "") { throw new ValidationException($"'{address}' is not connected from here — its credentials are set where it is configured."); }

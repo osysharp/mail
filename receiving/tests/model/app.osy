@@ -113,7 +113,7 @@ public class FakeMailbox : IMailbox {
     return page;
   }
   public string SendMail(MailMessage message, string idempotencyKey) {
-    new SentFromMailbox { Subject = message.Subject, MessageId = message.MessageId, Raw = RawOf(message) };
+    new SentFromMailbox { Subject = message.Subject, MessageId = message.MessageId, Raw = MailMessage.BytesOf(message) };
     return "fake-" + idempotencyKey;
   }
 }

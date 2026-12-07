@@ -203,7 +203,7 @@ void a_mail_reads_with_its_encoded_subject_its_html_and_its_files() {
     var handed = Handled.Single(h => h.MessageId == "<files@example.se>");
     Assert.Equal("Åsa Österberg <asa@example.se>", handed.From);
     Assert.Equal(2, handed.Files);
-    var mail = ParseMail(File.ReadAllBytes(kept.Original!));
+    var mail = MailMessage.Parse(File.ReadAllBytes(kept.Original!));
     Assert.Equal("<p>Se bilden.</p>", (mail.Html ?? "").Trim());
     Assert.Equal("screenshot.png", mail.Attachments[0].FileName);
     Assert.Equal("image/png", mail.Attachments[0].ContentType);
@@ -215,7 +215,7 @@ void a_mail_reads_with_its_encoded_subject_its_html_and_its_files() {
 [Test(Inbox)]
 void a_bounce_names_the_mail_it_returns_in_its_failed_ids() {
   runas (Ada) {
-    var bounce = ParseMail(Encoding.UTF8.GetBytes("""
+    var bounce = MailMessage.Parse(Encoding.UTF8.GetBytes("""
       From: Mail Delivery Subsystem <mailer-daemon@googlemail.com>
       To: help@acme.test
       Subject: Delivery Status Notification (Failure)
@@ -248,7 +248,7 @@ void a_bounce_names_the_mail_it_returns_in_its_failed_ids() {
     Assert.Equal(1, bounce.FailedMessageIds.Count);
     Assert.Equal("<ours-42@acme.test>", bounce.FailedMessageIds[0]);
     // …and a FORWARDED message inside an ordinary mail is not a bounce.
-    var forward = ParseMail(Encoding.UTF8.GetBytes("""
+    var forward = MailMessage.Parse(Encoding.UTF8.GetBytes("""
       From: Cus <cus@example.test>
       To: help@acme.test
       Subject: Fwd: Re: Your order

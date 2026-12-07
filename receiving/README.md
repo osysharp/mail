@@ -8,7 +8,7 @@ otherwise (IMAP), and asked every half hour anyway as a safety net.
 
 ```osy
 // app.osy
-use Osysharp.Mail@0;
+use Osysharp.Mail@1;
 use Osysharp.Mail.Receiving@1;
 use Osysharp.Mail.Gmail@1 { egress "oauth2.googleapis.com"; egress "gmail.googleapis.com"; }
 ```

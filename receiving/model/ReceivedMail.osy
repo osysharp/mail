@@ -67,7 +67,7 @@ public entity ReceivedMail {
     this.Attempts = this.Attempts + 1;
     var mark = UnitOfWork.Mark("receive");
     try {
-      receiver.Received(ParseMail(File.ReadAllBytes(this.Original)),
+      receiver.Received(MailMessage.Parse(File.ReadAllBytes(this.Original)),
                         new MailReceipt { Mailbox = this.Mailbox, ProviderId = this.ProviderId, OriginalId = this.Original!.Id });
     } catch (Exception e) {
       UnitOfWork.RollbackTo(mark);
