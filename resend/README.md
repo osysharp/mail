@@ -9,7 +9,7 @@ Message-ID and threading headers, its attachments and its pictures, and records 
 // app.osy
 use Osysharp.Mail@0;
 use Osysharp.Mail.Resend@1 { egress "api.resend.com"; }
-use Osysharp.Resend@0 { egress "api.resend.com"; }
+use Osysharp.Resend@1 { egress "api.resend.com"; }
 use Osysharp.Http;
 ```
 
