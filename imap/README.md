@@ -7,7 +7,7 @@ else. Pair it with [`Osysharp.Mail.Receiving`](https://osyrin.com/templates/kits
 ```osy
 // app.osy — you name your own servers, so the package reaches only what you grant
 use Osysharp.Mail@0;
-use Osysharp.Mail.Receiving@0;
+use Osysharp.Mail.Receiving@1;
 use Osysharp.Mail.Imap@1;
 use Osysharp.Http;
 ```
@@ -43,7 +43,7 @@ using Osysharp.Mail.Imap;
 [Test(Inbox)]
 void a_watched_imap_mailbox_starts_at_its_newest_uid_and_keeps_what_arrives_after() {
   runas (Ada) {
-    var w = WatchMailbox("support@acme.test");
+    var w = Osysharp.Mail.Receiving.MailboxWatch.Start("support@acme.test");
     UnitOfWork.Commit();
     Workflow.Settle(w);
   }

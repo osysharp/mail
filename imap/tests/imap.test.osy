@@ -28,7 +28,7 @@ principal Ada => Person.Single(p => p.Email == "ada@acme.test");
 [Test(Inbox)]
 void a_watched_imap_mailbox_starts_at_its_newest_uid_and_keeps_what_arrives_after() {
   runas (Ada) {
-    var w = WatchMailbox("support@acme.test");
+    var w = Osysharp.Mail.Receiving.MailboxWatch.Start("support@acme.test");
     UnitOfWork.Commit();
     Workflow.Settle(w);
   }
