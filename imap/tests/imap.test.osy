@@ -59,7 +59,7 @@ void a_watched_imap_mailbox_starts_at_its_newest_uid_and_keeps_what_arrives_afte
 [Test(Inbox)]
 void a_reply_goes_out_over_smtp_as_the_message_the_outbox_built() {
   runas (Ada) {
-    var reply = SendMail(new MailMessage {
+    var reply = Osysharp.Mail.OutgoingMail.Send(new MailMessage {
       From = "Acme Support <support@acme.test>", To = ["cus@example.test"], Subject = "Re: Laptop will not boot",
       Text = "Hold the power button.", InReplyTo = "<seven@example.test>", References = ["<seven@example.test>"],
     });
@@ -74,7 +74,7 @@ void a_reply_goes_out_over_smtp_as_the_message_the_outbox_built() {
     var wire = WireLog.Single(w => w.Verb == "SMTP");
     Assert.Equal("smtp.acme.test", wire.Host);
     Assert.Equal(587, wire.Port);
-    var mail = ParseMail(Encoding.UTF8.GetBytes(wire.Message));
+    var mail = MailMessage.Parse(Encoding.UTF8.GetBytes(wire.Message));
     Assert.Equal("<seven@example.test>", mail.InReplyTo);
   }
 }

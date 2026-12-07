@@ -6,7 +6,7 @@ else. Pair it with [`Osysharp.Mail.Receiving`](https://osyrin.com/templates/kits
 
 ```osy
 // app.osy — you name your own servers, so the package reaches only what you grant
-use Osysharp.Mail@0;
+use Osysharp.Mail@1;
 use Osysharp.Mail.Receiving@1;
 use Osysharp.Mail.Imap@1;
 use Osysharp.Http;
@@ -83,7 +83,7 @@ using Osysharp.Mail.Imap;
 [Test(Inbox)]
 void a_reply_goes_out_over_smtp_as_the_message_the_outbox_built() {
   runas (Ada) {
-    var reply = SendMail(new MailMessage {
+    var reply = Osysharp.Mail.OutgoingMail.Send(new MailMessage {
       From = "Acme Support <support@acme.test>", To = ["cus@example.test"], Subject = "Re: Laptop will not boot",
       Text = "Hold the power button.", InReplyTo = "<seven@example.test>", References = ["<seven@example.test>"],
     });
@@ -98,7 +98,7 @@ void a_reply_goes_out_over_smtp_as_the_message_the_outbox_built() {
     var wire = WireLog.Single(w => w.Verb == "SMTP");
     Assert.Equal("smtp.acme.test", wire.Host);
     Assert.Equal(587, wire.Port);
-    var mail = ParseMail(Encoding.UTF8.GetBytes(wire.Message));
+    var mail = MailMessage.Parse(Encoding.UTF8.GetBytes(wire.Message));
     Assert.Equal("<seven@example.test>", mail.InReplyTo);
   }
 }

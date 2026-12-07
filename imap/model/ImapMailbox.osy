@@ -60,7 +60,7 @@ public class ImapMailbox : IMailbox {
   }
 
   public string SendMail(MailMessage message, string idempotencyKey) {
-    Smtp.Send(SmtpHost, SmtpPort, Login(), Password, false, RawOf(message));
+    Smtp.Send(SmtpHost, SmtpPort, Login(), Password, false, MailMessage.BytesOf(message));
     // SMTP answers no id of its own that anything can look a message up by; the Message-ID is the message's identity.
     return message.MessageId;
   }
