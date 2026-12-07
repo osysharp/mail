@@ -6,7 +6,7 @@ with **your own app registration**. Pair it with [`Osysharp.Mail.Receiving`](htt
 ```osy
 // app.osy
 use Osysharp.Mail@0;
-use Osysharp.Mail.Receiving@0;
+use Osysharp.Mail.Receiving@1;
 use Osysharp.Mail.Microsoft365@1 { egress "login.microsoftonline.com"; egress "graph.microsoft.com"; }
 ```
 
@@ -33,7 +33,7 @@ stubs both and asserts what reached Graph and what the app kept.
 
 ## Push through Graph change notifications (0.2.0)
 
-With `app.Mail.PushPath` and the push door (`MailboxPushed`, see `Osysharp.Mail.Receiving`) published over public
+With `app.Mail.PushPath` and the push door (`MailboxPush.Receive`, see `Osysharp.Mail.Receiving`) published over public
 HTTPS, the inbox is SUBSCRIBED to new messages: Graph validates the door once (it answers the handshake), then
 announces each new mail with the subscription's secret `clientState`, which the watch checks. The subscription is
 renewed (a `PATCH` of its expiry) well before Graph's ~3 days; reauthorization and removal notices are honoured. A
