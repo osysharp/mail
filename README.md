@@ -29,6 +29,10 @@ app.Mail = new MailSetup {
 };
 ```
 
+When the sending address is a record an admin sets, give `FromNow` instead of `From`: a lambda asked each time mail is
+sent, so the setting reads no data and a changed address is used from the next mail on —
+`FromNow = () => "Acme <" + SupportAddress.Current() + ">"`.
+
 ## What it does
 
 - **`OutgoingMail.Send(message, idempotencyKey?)`** writes a row to the outbox (`OutgoingMail`) and answers it. The same key

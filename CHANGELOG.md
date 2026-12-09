@@ -1,5 +1,10 @@
 # Osysharp.Mail — changes
 
+## 1.1.0
+- `MailSetup.FromNow`: a default sender worked out each time mail is sent (`FromNow = () => "Acme <" + SupportAddress.Current() + ">"`),
+  for an app whose address is a record an admin sets. Given, it is asked instead of `From`, so the setting reads no data.
+  `MailSetup.DefaultFrom()` answers the sender in force. Nothing else changes; `From` works as before.
+
 ## 1.0.0
 - Grouped into classes (`osy restructure`). Calls move:
   - `AddressPart(…)` → `Mailboxes.AddressOf(…)`

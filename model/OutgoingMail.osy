@@ -88,7 +88,8 @@ public entity OutgoingMail {
       throw new ValidationException($"This mail has no body: set `Text`, `Html` or both on '{message.Subject}'.");
     }
     var setup = App.Setting<MailSetup>();
-    var from = message.From != "" ? message.From : (setup.From != "" ? setup.From : null);
+    var defaultFrom = message.From != "" ? "" : setup.DefaultFrom();
+    var from = message.From != "" ? message.From : (defaultFrom != "" ? defaultFrom : null);
     var row = new OutgoingMail {
       To = string.Join(", ", message.To),
       Cc = message.Cc.Count == 0 ? null : string.Join(", ", message.Cc),
@@ -242,7 +243,7 @@ public entity OutgoingMail {
     List<string> refs = [];
     if (this.References != null) { foreach (var id in this.References.Split(" ")) { if (id != "") { refs.Add(id); } } }
     return new MailMessage {
-      From = this.From ?? setup.From,
+      From = this.From ?? setup.DefaultFrom(),
       To = Mailboxes.AddressesIn(this.To), Cc = Mailboxes.AddressesIn(this.Cc), Bcc = Mailboxes.AddressesIn(this.Bcc), ReplyTo = Mailboxes.AddressesIn(this.ReplyTo),
       Subject = this.Subject, Text = this.Text, Html = this.Html, Attachments = files,
       Headers = this.Headers == null ? new Dictionary<string, string>() : JsonSerializer.Deserialize<Dictionary<string, string>>(this.Headers),
@@ -281,7 +282,7 @@ public workflow OutgoingMailDelivery {
       var setup = App.Setting<MailSetup>();
       // A message FROM a connected mailbox goes out through that mailbox (0.5.0) — a reply leaves from the address the
       // customer wrote to, and sits in its Sent folder.
-      var mailbox = Mailboxes.WithAddress(Mailboxes.AddressOf(this.Item.From ?? setup.From));
+      var mailbox = Mailboxes.WithAddress(Mailboxes.AddressOf(this.Item.From ?? setup.DefaultFrom()));
       if (mailbox != null) {
         if (!mailbox.IsReady()) {
           this.Item.Problem = mailbox.NotReadyReason();
@@ -301,7 +302,7 @@ public workflow OutgoingMailDelivery {
     on Expire {
       var setup = App.Setting<MailSetup>();
       var key = "mail-" + this.Item.Id.ToString();
-      var mailbox = Mailboxes.WithAddress(Mailboxes.AddressOf(this.Item.From ?? setup.From));
+      var mailbox = Mailboxes.WithAddress(Mailboxes.AddressOf(this.Item.From ?? setup.DefaultFrom()));
       try {
         if (mailbox != null) {
           this.Item.ProviderId = mailbox.SendMail(this.Item.ToMessage(setup), key);
