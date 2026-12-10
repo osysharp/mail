@@ -32,6 +32,11 @@ app.Mail = new MailSetup {
 When the sending address is a record an admin sets, give `FromNow` instead of `From`: a lambda asked each time mail is
 sent, so the setting reads no data and a changed address is used from the next mail on —
 `FromNow = () => "Acme <" + SupportAddress.Current() + ">"`.
+To show a page the address mail goes from right now — whichever of the two the app gave — ask the setting:
+
+```osy
+var sender = App.Setting<MailSetup>().DefaultFrom();   // FromNow's answer when the app gives it, else From
+```
 
 ## What it does
 
