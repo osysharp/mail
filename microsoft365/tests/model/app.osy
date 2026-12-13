@@ -11,10 +11,10 @@ policy ManagesMailboxes => IsAgent;
 
 entity Person : Principal {
   security {
-    allow read when IsAuthenticated || IsAuthenticator;
-    allow create when IsAuthenticator;
-    allow update when IsAuthenticated || IsAuthenticator where Id == user.Id;
-    allow update when IsAuthenticator;
+    allow read when IsAuthenticated || RoleGrant.IsAuthenticator;
+    allow create when RoleGrant.IsAuthenticator;
+    allow update when IsAuthenticated || RoleGrant.IsAuthenticator where Id == user.Id;
+    allow update when RoleGrant.IsAuthenticator;
   }
 }
 
@@ -61,7 +61,7 @@ entity Graph {
   bool LostSubscription = false;
   /// How many subscriptions the stub has made.
   int Subscriptions = 0;
-  security { allow read, create, update when IsAuthenticated || IsAuthenticator || IsAnonymous; }
+  security { allow read, create, update when IsAuthenticated || RoleGrant.IsAuthenticator || IsAnonymous; }
 }
 
 /// A message that arrived in the stubbed inbox in a given round.
@@ -70,7 +70,7 @@ entity GraphMessage {
   int Round;
   bool Removed = false;
   [Required] string Raw;
-  security { allow read, create when IsAuthenticated || IsAuthenticator || IsAnonymous; }
+  security { allow read, create when IsAuthenticated || RoleGrant.IsAuthenticator || IsAnonymous; }
 }
 
 entity WireLog {
@@ -78,7 +78,7 @@ entity WireLog {
   [Required, MaxLength(800)] string Url;
   string Body = "";
   [MaxLength(100)] string ContentType = "";
-  security { allow read, create when IsAuthenticated || IsAuthenticator || IsAnonymous; }
+  security { allow read, create when IsAuthenticated || RoleGrant.IsAuthenticator || IsAnonymous; }
 }
 
 entity Handled {
