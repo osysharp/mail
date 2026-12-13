@@ -15,10 +15,10 @@ policy ManagesMailboxes => IsAgent;
 
 entity Person : Principal {
   security {
-    allow read when IsAuthenticated || IsAuthenticator;
-    allow create when IsAuthenticator;
-    allow update when IsAuthenticated || IsAuthenticator where Id == user.Id;
-    allow update when IsAuthenticator;
+    allow read when IsAuthenticated || RoleGrant.IsAuthenticator;
+    allow create when RoleGrant.IsAuthenticator;
+    allow update when IsAuthenticated || RoleGrant.IsAuthenticator where Id == user.Id;
+    allow update when RoleGrant.IsAuthenticator;
   }
 }
 
@@ -31,7 +31,7 @@ entity Inbound {
   [Required] int Seq;
   [Required, MaxLength(300)] string ProviderId;
   [Required] byte[] Raw;
-  security { allow read, create when IsAuthenticated || IsAuthenticator; }
+  security { allow read, create when IsAuthenticated || RoleGrant.IsAuthenticator; }
 }
 
 /// What the fake provider was asked to SEND — a mail from the mailbox's own address goes out through it.
@@ -52,7 +52,7 @@ entity ProviderState {
   int SubscriptionHours = 72;
   /// How many times `Fetch` was asked — a burst of pushes must be ONE fetch.
   int Fetches = 0;
-  security { allow read, create, update when IsAuthenticated || IsAuthenticator || IsAnonymous; }
+  security { allow read, create, update when IsAuthenticated || RoleGrant.IsAuthenticator || IsAnonymous; }
 }
 
 /// What the fake provider set up when asked to push — one row per subscribe or renew, the way Graph keeps them: its
@@ -64,7 +64,7 @@ entity PushSubscription {
   DateTime ExpiresAt;
   bool Renewal = false;
   bool Cancelled = false;
-  security { allow read, create, update when IsAuthenticated || IsAuthenticator || IsAnonymous; }
+  security { allow read, create, update when IsAuthenticated || RoleGrant.IsAuthenticator || IsAnonymous; }
 }
 
 /// A mailbox the tests fill: `Fetch` hands over every `Inbound` row after the cursor (the last sequence number seen).

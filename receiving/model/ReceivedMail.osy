@@ -27,7 +27,7 @@ public entity ReceivedMail {
   // — and nobody else does: it is customer data. What no grant can change: it is the RECORD of what arrived — which
   // mailbox, from whom, the original itself — so nobody rewrites it; only erasure (the system) removes it.
   security {
-    deny create when !IsAuthenticator && IsAuthenticated;
+    deny create when !RoleGrant.IsAuthenticator && IsAuthenticated;
     deny update Mailbox;
     deny update ProviderId;
     deny update MessageId;
