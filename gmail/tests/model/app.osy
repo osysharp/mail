@@ -11,10 +11,10 @@ policy ManagesMailboxes => IsAgent;
 
 entity Person : Principal {
   security {
-    allow read when IsAuthenticated || IsAuthenticator;
-    allow create when IsAuthenticator;
-    allow update when IsAuthenticated || IsAuthenticator where Id == user.Id;
-    allow update when IsAuthenticator;
+    allow read when IsAuthenticated || RoleGrant.IsAuthenticator;
+    allow create when RoleGrant.IsAuthenticator;
+    allow update when IsAuthenticated || RoleGrant.IsAuthenticator where Id == user.Id;
+    allow update when RoleGrant.IsAuthenticator;
   }
 }
 
@@ -61,7 +61,7 @@ entity Google {
   bool HistoryGone = false;
   /// The token endpoint refuses the refresh token.
   bool Refuses = false;
-  security { allow read, create, update when IsAuthenticated || IsAuthenticator || IsAnonymous; }
+  security { allow read, create, update when IsAuthenticated || RoleGrant.IsAuthenticator || IsAnonymous; }
 }
 
 /// A message in the stubbed inbox, by Gmail id.
@@ -70,7 +70,7 @@ entity GmailMessage {
   [Required] int HistoryRecord;
   [MaxLength(60)] string Labels = "INBOX";
   [Required] string Raw;
-  security { allow read, create when IsAuthenticated || IsAuthenticator || IsAnonymous; }
+  security { allow read, create when IsAuthenticated || RoleGrant.IsAuthenticator || IsAnonymous; }
 }
 
 /// Every request a stub answered.
@@ -78,7 +78,7 @@ entity WireLog {
   [Required, MaxLength(10)] string Verb;
   [Required, MaxLength(500)] string Url;
   string Body = "";
-  security { allow read, create when IsAuthenticated || IsAuthenticator || IsAnonymous; }
+  security { allow read, create when IsAuthenticated || RoleGrant.IsAuthenticator || IsAnonymous; }
 }
 
 entity Handled {
