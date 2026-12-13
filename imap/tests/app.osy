@@ -4,7 +4,7 @@
 app MailImapKitTests {
   model "model/**/*.osy";
   tests "**/*.test.osy";
-  use Osysharp.Identity@0;
+  use Osysharp.Identity@1;
   use Osysharp.Mail@1;
   use Osysharp.Mail.Receiving@1;
   use Osysharp.Mail.Imap@1 { egress "imap.acme.test"; egress "smtp.acme.test"; }

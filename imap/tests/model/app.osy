@@ -11,10 +11,10 @@ policy ManagesMailboxes => IsAgent;
 
 entity Person : Principal {
   security {
-    allow read when IsAuthenticated || IsAuthenticator;
-    allow create when IsAuthenticator;
-    allow update when IsAuthenticated || IsAuthenticator where Id == user.Id;
-    allow update when IsAuthenticator;
+    allow read when IsAuthenticated || RoleGrant.IsAuthenticator;
+    allow create when RoleGrant.IsAuthenticator;
+    allow update when IsAuthenticated || RoleGrant.IsAuthenticator where Id == user.Id;
+    allow update when RoleGrant.IsAuthenticator;
   }
 }
 
@@ -38,7 +38,7 @@ entity WireLog {
   [MaxLength(200)] string Login = "";
   [MaxLength(200)] string Cursor = "";
   string Message = "";
-  security { allow read, create when IsAuthenticated || IsAuthenticator || IsAnonymous; }
+  security { allow read, create when IsAuthenticated || RoleGrant.IsAuthenticator || IsAnonymous; }
 }
 
 entity Handled {
