@@ -57,8 +57,8 @@ public entity OutgoingMail {
     // and a signed-in person who could read the mail addressed to them could take the code without ever receiving it,
     // which is the one thing mailing it exists to prove. Guarded by tests/mail.test.osy
     // (a_recipient_cannot_read_their_mail_out_of_the_outbox).
-    allow read when IsAuthenticator;
-    allow create when IsAuthenticator || SendsAppMail;
+    allow read when RoleGrant.IsAuthenticator;
+    allow create when RoleGrant.IsAuthenticator || SendsAppMail;
   }
 
   /// How long a queued message waits before its next try: at once the first time, then a minute after the carrier's

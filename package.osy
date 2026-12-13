@@ -10,8 +10,8 @@
 //   itself for a message whose `From` is its address. Every message carries its Message-ID and its threading headers, because a
 //   reply has to land in the conversation it answers.
 package Osysharp.Mail {
-  version "1.1.0";
-  minPlatform "0.29.0";
+  version "1.2.0";
+  minPlatform "0.29.4";
   summary     "mail an app sends — one message shape, a pluggable sender, an outbox that delivers after the commit and holds mail when there is no sender; connected mailboxes it sends from (and, with Osysharp.Mail.Receiving, reads); MIME parsing and reply extraction.";
   layout "Osysharp.Mail" members;
   model "model/*.osy";
@@ -19,7 +19,7 @@ package Osysharp.Mail {
   // classification, or leaves it to each row's own security.
   personal Contact;
   personal Content;
-  use Osysharp.Identity@0;
+  use Osysharp.Identity@1;
   use Osysharp.Workflow;
   tests "tests";
 }

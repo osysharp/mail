@@ -11,7 +11,7 @@ public entity OutgoingMailFile {
   [MaxLength(127)] string ContentId = "";
   [Required] byte[] Content;
   security {
-    allow read when IsAuthenticator;
-    allow create when IsAuthenticator || SendsAppMail;
+    allow read when RoleGrant.IsAuthenticator;
+    allow create when RoleGrant.IsAuthenticator || SendsAppMail;
   }
 }
